@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paint Log — Miniature Painting Process Notes</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='0.35' cy='0.3' r='0.75'%3E%3Cstop offset='0' stop-color='%23d9a24f'/%3E%3Cstop offset='0.55' stop-color='%23c08a3e'/%3E%3Cstop offset='1' stop-color='%238a611f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='27' fill='url(%23g)' stroke='%2314100a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #17181a;
+    --panel: #1f1e1c;
+    --panel-2: #26241f;
+    --parchment: #ece4d3;
+    --parchment-dim: #d9d0bc;
+    --ink: #2b2620;
+    --ink-soft: #5a5347;
+    --brass: #c08a3e;
+    --brass-bright: #d9a24f;
+    --teal: #4f8481;
+    --rust: #b15a3d;
+    --line: rgba(236,228,211,0.10);
+    --line-strong: rgba(236,228,211,0.22);
+    --shadow: 0 12px 30px rgba(0,0,0,0.35);
+    --radius: 3px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(192,138,62,0.07), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(79,132,129,0.06), transparent 55%),
+      var(--bg);
+    color:var(--parchment);
+    font-family:'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--brass); color:#1a1a1a; }
+  input,select,textarea,button{ font-family:inherit; }
+
+  /* ---------- header ---------- */
+  header.workbench{
+    border-bottom:1px solid var(--line-strong);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    padding:18px clamp(16px,4vw,40px);
+    display:flex;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+    position:sticky; top:0; z-index:30;
+    backdrop-filter: blur(10px);
+    background-color: rgba(23,24,26,0.85);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:50%;
+    background: radial-gradient(circle at 32% 28%, var(--brass-bright), var(--brass) 55%, #8a611f 100%);
+    box-shadow: inset 0 -3px 6px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,0,0,0.3);
+    flex-shrink:0;
+  }
+  .brand-text .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--teal); margin:0 0 2px;
+  }
+  .brand-text h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:20px;
+    margin:0; letter-spacing:0.01em; color:var(--parchment);
+  }
+  .title-field{
+    flex:1 1 240px; min-width:180px;
+    background:transparent; border:none; border-bottom:1px dashed var(--line-strong);
+    color:var(--parchment-dim); font-family:'Fraunces', serif; font-size:16px;
+    padding:6px 2px; outline:none;
+  }
+  .title-field:focus{ border-bottom-color:var(--brass); color:var(--parchment); }
+  .hdr-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; }
+
+  button{ cursor:pointer; }
+  .btn{
+    border:1px solid var(--line-strong);
+    background:var(--panel-2);
+    color:var(--parchment);
+    padding:9px 14px;
+    border-radius:var(--radius);
+    font-size:12.5px;
+    letter-spacing:.03em;
+    display:inline-flex; align-items:center; gap:7px;
+    transition: border-color .15s, transform .1s, background .15s;
+  }
+  .btn:hover{ border-color:var(--brass); background:#2c2a24; }
+  .btn:active{ transform: translateY(1px); }
+  .btn-primary{ background:var(--brass); border-color:var(--brass); color:#1c1508; font-weight:600; }
+  .btn-primary:hover{ background:var(--brass-bright); border-color:var(--brass-bright); }
+  .btn-ghost{ background:transparent; }
+  .btn-danger{ color:#f2c6b6; }
+  .btn-danger:hover{ border-color:var(--rust); }
+  .btn-sm{ padding:5px 8px; font-size:11px; }
+  #togglePinsBtn{ width:108px; justify-content:center; }
+  #togglePinsBtn.pins-toggle{
+    position:absolute; top:10px; right:10px; z-index:20;
+    background:rgba(23,24,26,0.72); backdrop-filter:blur(4px);
+    border-color:rgba(236,228,211,0.22);
+  }
+  #togglePinsBtn.pins-toggle:hover{ background:rgba(23,24,26,0.9); }
+  #togglePinsBtn .eye-icon{ display:inline-block; opacity:1; transition:opacity .15s; }
+  #togglePinsBtn.pins-off .eye-icon{ opacity:.4; }
+  input[type=file]{ display:none; }
+
+  .notes-panel{ margin-bottom:14px; }
+  .notes-row{ align-items:flex-start; }
+  .notes-row .control-label{ padding-top:9px; }
+  .notes-body{ flex:1; min-width:0; }
+  .notes-body textarea{
+    width:100%; min-height:52px; resize:vertical; overflow-y:hidden;
+    border:1px solid var(--line-strong); background:rgba(255,255,255,0.04);
+    border-radius:5px; padding:8px 10px; color:var(--parchment);
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; line-height:1.55;
+    outline:none;
+  }
+  .notes-body textarea:focus{ border-color:var(--brass); background:rgba(255,255,255,0.06); }
+  .notes-body textarea::placeholder{ color:#5f594d; }
+  .notes-body .notes-sub{
+    margin:5px 0 0; font-size:10.5px; color:#6f695d; letter-spacing:.02em;
+  }
+
+  /* ---------- layout ---------- */
+  main{
+    display:grid;
+    grid-template-columns: minmax(0,1.5fr) 380px;
+    gap:0;
+    min-height: calc(100vh - 78px);
+  }
+  @media (max-width: 920px){
+    main{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- canvas / image area ---------- */
+  .stage{
+    position:relative;
+    padding:clamp(18px,4vw,36px);
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    border-right:1px solid var(--line);
+  }
+  .stage-controls{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .stage-panel{
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:rgba(255,255,255,0.015);
+    padding:14px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+  }
+  .control-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .control-row + .control-row{
+    border-top:1px solid var(--line);
+    padding-top:11px;
+  }
+  .control-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:#8b8478; flex-shrink:0;
+  }
+  .control-row .group-bar{ flex:1; min-width:0; }
+  .stage-hint{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; color:#6f695d; letter-spacing:.02em;
+    padding-top:2px; border-top:1px solid var(--line);
+  }
+  .photo-bar{
+    display:flex; flex-wrap:wrap; gap:2px; align-items:flex-end;
+    padding-left:16px;
+  }
+  .photo-pill{
+    display:inline-flex; align-items:center; gap:7px;
+    border:1px solid transparent; border-bottom:none; background:transparent; color:#8b8478;
+    padding:5px 11px 6px 4px; border-radius:6px 6px 0 0; font-size:12px; letter-spacing:.01em;
+    box-shadow: inset 0 -2px 0 transparent;
+    transition: background .15s, color .15s, box-shadow .15s;
+    cursor:grab; touch-action:none;
+  }
+  .photo-pill.dragging{ opacity:.5; cursor:grabbing; }
+  .photo-pill.add{ cursor:pointer; }
+  .photo-pill .photo-thumb{
+    width:22px; height:22px; border-radius:50%; object-fit:cover;
+    border:1px solid rgba(0,0,0,0.3); flex-shrink:0; background:#000;
+  }
+  .photo-pill.active{
+    background:rgba(192,138,62,0.14); color:var(--parchment);
+    box-shadow: inset 0 -2px 0 var(--brass);
+  }
+  .photo-pill:not(.active):hover{ background:rgba(255,255,255,0.04); color:var(--parchment-dim); }
+  .photo-pill .photo-x{ opacity:.55; font-size:10px; margin-left:1px; }
+  .photo-pill .photo-x:hover{ opacity:1; }
+  .photo-pill.add{ color:#6f695d; padding:6px 12px 7px; }
+  .photo-pill.add:hover{ color:var(--brass-bright); }
+  .photo-pill .photo-label{ max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .group-bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .group-pill{
+    display:inline-flex; align-items:center; gap:6px;
+    border:1px solid var(--pill-color, var(--line-strong));
+    background:transparent; color:var(--parchment-dim);
+    padding:6px 11px; border-radius:999px; font-size:12px; letter-spacing:.01em;
+    transition: background .15s, color .15s, border-color .15s;
+    cursor:grab; touch-action:none;
+  }
+  .group-pill.dragging{ opacity:.5; cursor:grabbing; }
+  .group-pill.add{ cursor:pointer; }
+  .group-pill .pill-dot{ width:8px; height:8px; border-radius:50%; background:var(--pill-color, var(--brass)); flex-shrink:0; }
+  .group-pill.active{ background:var(--pill-color, var(--brass)); color:var(--pill-text, #161310); border-color:var(--pill-color, var(--brass)); }
+  .group-pill.active .pill-dot{ background:var(--pill-text, #161310); }
+  .group-pill:not(.active):hover{ border-color:var(--pill-color, var(--brass-bright)); color:var(--parchment); }
+  .group-pill.add{ border-style:dashed; color:#8b8478; }
+  .group-pill.add:hover{ border-color:var(--brass); color:var(--brass-bright); }
+  .canvas-wrap.hide-pins .pin{ display:none; }
+  .canvas-wrap{
+    position:relative;
+    flex:1;
+    border:1px solid var(--line-strong);
+    border-radius:6px;
+    overflow:hidden;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 10px, transparent 10px 20px),
+      #101011;
+    min-height:340px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .canvas-wrap.has-image{ cursor: crosshair; }
+  .canvas-wrap img{
+    max-width:100%; max-height:100%;
+    display:block;
+    user-select:none; -webkit-user-drag:none;
+  }
+  .canvas-inner{ position:relative; display:inline-block; line-height:0; }
+
+  .dropzone{
+    text-align:center; padding:40px 20px; color:var(--parchment-dim);
+    cursor:pointer;
+  }
+  .dropzone .dz-icon{
+    width:52px; height:52px; margin:0 auto 14px;
+    border:1.5px dashed var(--line-strong); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--brass); font-size:22px;
+  }
+  .dropzone h3{ font-family:'Fraunces', serif; font-weight:600; margin:0 0 6px; color:var(--parchment); }
+  .dropzone p{ margin:0; font-size:13px; color:#93897a; }
+  .dropzone.drag{ outline:2px dashed var(--brass); outline-offset:-8px; background:rgba(192,138,62,0.05); }
+
+  /* pins */
+  .pin{
+    position:absolute;
+    width:26px; height:26px;
+    margin-left:0; margin-top:-26px;
+    border-radius:50% 50% 50% 0;
+    transform-origin: 0% 100%;
+    transform: rotate(45deg);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 0 0 3px var(--ring-color, transparent), 0 2px 6px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(0,0,0,0.35);
+    border:2px solid #14100a;
+    cursor:grab;
+    transition: filter .15s, opacity .15s;
+  }
+  .pin span{ transform: rotate(-45deg); font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; }
+  .pin:hover{ filter:brightness(1.1); }
+  .pin.active{ outline:2px solid var(--parchment); outline-offset:2px; }
+  .pin.dragging{ cursor:grabbing; }
+  .pin.dimmed{ opacity:.4; }
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    display:flex; flex-direction:column;
+    background:var(--panel);
+    max-height: calc(100vh - 78px);
+  }
+  .sidebar-head{
+    padding:16px 18px 12px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .sidebar-head h2{
+    font-family:'Fraunces', serif; font-size:15px; margin:0; font-weight:600;
+    letter-spacing:.02em;
+  }
+  .sidebar-head .count{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--teal); }
+  #clearPinsBtn{ white-space:nowrap; margin-left:auto; }
+  #toggleGroupsBtn{ white-space:nowrap; }
+  .steps-list{
+    flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px;
+  }
+  .empty-note{
+    color:#7d766a; font-size:13px; padding:20px 8px; text-align:center; line-height:1.5;
+  }
+  .group-section{ border:1px solid var(--line); border-radius:6px; background:rgba(255,255,255,0.015); }
+  .group-header{
+    display:flex; align-items:center; gap:8px; padding:10px 12px;
+    cursor:pointer; user-select:none;
+    border-left:3px solid var(--group-color, var(--brass));
+    background:rgba(255,255,255,0.02);
+    border-radius:5px 5px 0 0;
+  }
+  .group-section:has(> .group-header:only-child) .group-header{ border-radius:5px; }
+  .group-header:hover{ background:rgba(255,255,255,0.045); }
+  .group-chevron{ font-size:10px; color:#8b8478; width:10px; flex-shrink:0; }
+  .group-dot{ width:9px; height:9px; border-radius:50%; background:var(--group-color, var(--brass)); flex-shrink:0; cursor:pointer; }
+  .group-color-input{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+  .group-name{ font-family:'Fraunces', serif; font-weight:600; font-size:13.5px; flex:1; color:var(--parchment); cursor:text; }
+  .group-count{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:#8b8478; }
+  .group-header .icon-btn{ color:#8b8478; }
+  .group-body{ padding:14px 10px 10px; display:flex; flex-direction:column; gap:14px; border-radius:0 0 5px 5px; }
+
+  /* recipe card */
+  .card{
+    background: linear-gradient(180deg, var(--parchment), #e4dac4);
+    color:var(--ink);
+    border-radius:4px;
+    padding:12px 12px 10px;
+    position:relative;
+    box-shadow: var(--shadow);
+    border:1px solid rgba(0,0,0,0.15);
+  }
+  .card.active{ box-shadow: 0 0 0 2px var(--brass), var(--shadow); }
+  .card-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .badge{
+    width:24px; height:24px; border-radius:50%;
+    background:#1c1a17; color:var(--brass-bright);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; font-weight:600;
+    flex-shrink:0;
+  }
+  .card-menu{ display:flex; gap:2px; flex-shrink:0; }
+  .icon-btn{
+    background:transparent; border:none; color:var(--ink-soft);
+    width:22px; height:22px; display:flex; align-items:center; justify-content:center;
+    border-radius:3px; font-size:12px;
+  }
+  .icon-btn:hover{ background:rgba(0,0,0,0.08); color:var(--ink); }
+  .icon-btn.danger:hover{ background:rgba(177,90,61,0.18); color:var(--rust); }
+
+  .row{ display:flex; gap:8px; margin-bottom:7px; }
+  .field{ flex:1; min-width:0; position:relative; }
+  .paint-suggest{
+    position:absolute; top:100%; left:0; right:0; margin-top:3px;
+    background:#fff; border:1px solid rgba(0,0,0,0.2); border-radius:4px;
+    box-shadow:var(--shadow); max-height:170px; overflow-y:auto; z-index:50;
+  }
+  .paint-suggest-item{
+    display:flex; align-items:center; gap:8px; padding:6px 9px;
+    cursor:pointer; font-size:12.5px; color:var(--ink);
+  }
+  .paint-suggest-item:hover{ background:rgba(192,138,62,0.15); }
+  .paint-suggest-item.active{ background:rgba(192,138,62,0.28); }
+  .paint-suggest-swatch{ width:12px; height:12px; border-radius:50%; flex-shrink:0; border:1px solid rgba(0,0,0,.25); }
+  .paint-input-wrap{ position:relative; }
+  .mix-list{ display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+  .mix-row{ display:flex; align-items:center; gap:6px; position:relative; }
+  .mix-row input{
+    flex:1; border:1px solid rgba(0,0,0,0.15); background:rgba(255,255,255,0.4);
+    border-radius:3px; padding:5px 7px; font-size:12px; color:var(--ink); outline:none;
+  }
+  .mix-row input:focus{ border-color:var(--brass); background:#fff; }
+  .mix-remove{
+    background:transparent; border:none; color:var(--ink-soft);
+    font-size:12px; padding:2px 4px; cursor:pointer; flex-shrink:0;
+  }
+  .mix-remove:hover{ color:var(--rust); }
+  .mix-add-btn{
+    background:none; border:none; color:var(--ink-soft);
+    font-size:11px; padding:5px 0 0; margin:0; cursor:pointer;
+    text-decoration:underline; text-underline-offset:2px; text-align:left;
+  }
+  .mix-add-btn:hover{ color:var(--ink); }
+  .field label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:9.5px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:3px;
+  }
+  .field input[type=text], .field select, .field textarea{
+    width:100%; border:1px solid rgba(0,0,0,0.18); background:rgba(255,255,255,0.5);
+    border-radius:3px; padding:6px 7px; font-size:12.5px; color:var(--ink); outline:none;
+  }
+  .field input[type=text]:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--brass); background:#fff;
+  }
+  .field textarea{ resize:vertical; min-height:46px; overflow-y:hidden; font-family:'Inter',sans-serif; line-height:1.4; }
+  .swatch-row{ display:flex; align-items:center; gap:6px; }
+  input[type=color]{
+    -webkit-appearance:none; appearance:none; width:28px; height:28px; border:none;
+    background:none; padding:0; border-radius:50%; overflow:hidden; cursor:pointer;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.2);
+    flex-shrink:0;
+  }
+  input[type=color]::-webkit-color-swatch-wrapper{ padding:0; }
+  input[type=color]::-webkit-color-swatch{ border:none; border-radius:50%; }
+  .hex-input{ font-family:'IBM Plex Mono', monospace !important; text-transform:uppercase; }
+
+  .sidebar-foot{
+    padding:12px 16px 16px; border-top:1px solid var(--line);
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .foot-row{ display:flex; gap:8px; }
+  .foot-row .btn{ flex:1; justify-content:center; }
+  .stage-tip{
+    display:flex; align-items:center; gap:8px; font-size:12px; color:#8b8478;
+  }
+
+  /* toast */
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#1c1a17; color:var(--parchment); border:1px solid var(--brass);
+    padding:10px 18px; border-radius:4px; font-size:13px; z-index:100;
+    opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
+    box-shadow:var(--shadow);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* modal (replaces native prompt/confirm, which sandboxed previews block) */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,9,8,0.68);
+    display:none; align-items:center; justify-content:center; z-index:200;
+    padding:20px;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal-box{
+    background:linear-gradient(180deg, var(--parchment), #e4dac4);
+    color:var(--ink); border-radius:6px; width:100%; max-width:340px;
+    padding:20px; box-shadow:var(--shadow); border:1px solid rgba(0,0,0,0.2);
+  }
+  .modal-message{ font-family:'Fraunces', serif; font-size:15px; font-weight:600; margin:0 0 12px; line-height:1.4; }
+  .modal-input{
+    width:100%; border:1px solid rgba(0,0,0,0.25); background:#fff;
+    border-radius:3px; padding:8px 9px; font-size:13.5px; color:var(--ink); outline:none;
+    margin-bottom:14px; font-family:'Inter', sans-serif;
+  }
+  .modal-input:focus{ border-color:var(--brass); }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
+
+  ::-webkit-scrollbar{ width:9px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  ::-webkit-scrollbar-thumb{ background:#3a372f; border-radius:5px; }
+
+  :focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  /* ---------------- print ---------------- */
+  .print-view{ display:none; }
+  @media print{
+    body > *:not(#printView){ display:none !important; }
+    body{ background:#fff; }
+    .print-view{
+      display:block; background:#fff; color:#1a1a1a;
+      font-family:'Inter', sans-serif; padding:0; max-width:100%;
+    }
+    .print-view h1{ font-family:'Fraunces', serif; font-size:24px; margin:0 0 2px; color:#1a1a1a; }
+    .print-meta{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:#666; margin:0 0 4px; }
+    .print-notes{
+      font-size:12.5px; color:#333; white-space:pre-wrap; line-height:1.5;
+      margin:0 0 20px; padding-bottom:14px; border-bottom:1px solid #ddd;
+      break-after:avoid-page; page-break-after:avoid;
+    }
+    .print-photo-block{ margin-bottom:30px; }
+    .print-photo-block > h2{
+      font-family:'Fraunces', serif; font-size:19px; margin:0 0 10px; color:#1a1a1a;
+      border-bottom:2px solid #1a1a1a; padding-bottom:4px;
+      break-after:avoid-page; page-break-after:avoid;
+    }
+    .print-image-wrap{
+      display:inline-block; margin-bottom:16px;
+      max-width:50%; max-height:50vh;
+      break-inside:avoid-page; page-break-inside:avoid;
+      break-before:avoid-page; page-break-before:avoid;
+    }
+    .print-image-wrap .canvas-inner{ max-width:100%; max-height:100%; }
+    .print-image-wrap img{ max-width:100%; max-height:100%; width:auto; height:auto; display:block; }
+    .print-image-wrap .pin{ box-shadow: 0 0 0 2px var(--ring-color, transparent), 0 1px 3px rgba(0,0,0,0.4); }
+    .print-group{ margin-bottom:16px; page-break-inside:avoid; }
+    .print-group h3{
+      font-family:'Fraunces', serif; font-size:14.5px; margin:0 0 7px;
+      border-bottom:1px solid #ccc; padding-bottom:3px; color:#1a1a1a;
+    }
+    .print-step{ margin:0 0 12px; padding-left:2px; page-break-inside:avoid; }
+    .print-step-title{ font-weight:600; font-size:13.5px; }
+    .print-step-title .print-swatch{
+      display:inline-block; width:11px; height:11px; border-radius:50%;
+      margin-right:6px; vertical-align:middle; border:1px solid rgba(0,0,0,0.3);
+    }
+    .print-step-meta{ font-size:11.5px; color:#555; margin:2px 0 0 17px; }
+    .print-step-notes{ font-size:12px; color:#333; margin:4px 0 0 17px; white-space:pre-wrap; line-height:1.4; }
+    @page{ margin:16mm; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="workbench">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div class="brand-text">
+      <p class="eyebrow">Miniature Painting Workshop</p>
+      <h1>Paint Log</h1>
+    </div>
+  </div>
+  <input class="title-field" id="projectTitle" type="text" value="Untitled Miniature" aria-label="Project title">
+  <div class="hdr-actions">
+    <button class="btn btn-ghost" id="newProjectBtn" title="Start a new project">↺ New</button>
+    <button class="btn btn-ghost" id="loadJsonBtn">⇧ Load JSON</button>
+    <input type="file" id="loadJsonInput" accept="application/json">
+    <button class="btn btn-ghost" id="exportMdBtn">⇩ Markdown</button>
+    <button class="btn btn-ghost" id="printBtn">🖨 Print</button>
+    <button class="btn btn-primary" id="exportJsonBtn">⇩ Save JSON</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="stage-controls" id="stageControls">
+      <div class="stage-panel notes-panel">
+        <div class="control-row notes-row">
+          <span class="control-label">Notes</span>
+          <div class="notes-body">
+            <textarea id="projectNotesInput" placeholder="Overall approach, color scheme, things to remember for next time…"></textarea>
+            <p class="notes-sub">Markdown supported — included in Markdown export and print</p>
+          </div>
+        </div>
+      </div>
+      <div class="photo-bar" id="photoBar"></div>
+      <div class="stage-panel groups-panel" id="groupsPanel">
+        <div class="control-row">
+          <span class="control-label">Groups</span>
+          <div class="group-bar" id="groupBar"></div>
+        </div>
+        <p class="stage-hint">Click the image to drop a pin in the highlighted group. Double-click a photo or group to rename it.</p>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <button class="btn btn-sm btn-ghost pins-toggle" id="togglePinsBtn"><span class="eye-icon">👁</span> Hide pins</button>
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">⇪</div>
+        <h3>Drop a reference photo</h3>
+        <p>or click to browse — JPG / PNG, stays on your device</p>
+      </div>
+      <input type="file" id="imageInput" accept="image/*" multiple>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <h2>Process notes</h2>
+      <span class="count" id="stepCount">0 steps</span>
+      <button class="btn btn-ghost btn-sm" id="clearPinsBtn">Clear steps</button>
+      <button class="btn btn-ghost btn-sm" id="toggleGroupsBtn">Collapse all</button>
+    </div>
+    <div class="steps-list" id="stepsList">
+      <p class="empty-note">Upload a photo, then click on it to add your first step — base coat, wash, highlight, glaze, whatever comes next on the model.</p>
+    </div>
+    <div class="sidebar-foot">
+      <p class="stage-tip">💡 Drag a pin to reposition it. Add another photo for a different angle.</p>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div id="printView" class="print-view">
+  <h1 id="printTitle"></h1>
+  <p class="print-meta" id="printMeta"></p>
+  <div id="printNotes" class="print-notes"></div>
+  <div id="printPhotos"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <p class="modal-message" id="modalMessage"></p>
+    <input type="text" class="modal-input" id="modalInput">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const TECHNIQUES = ["Base coat","Wash / Shade","Layer","Edge highlight","Drybrush","Glaze","Technical / Texture","Metallic","Weathering","Varnish","Airbrush","Basing / Flock","Assembly / Prep","Tool use","Filament","Resin","Other"];
+  const PIN_COLORS = ["#c08a3e","#4f8481","#b15a3d","#8a9a5b","#7d6fa8","#c76b8f"];
+  const NEUTRAL_PIN = "#6b6a63";
+  const GROUP_COLORS = ["#4f8481","#b15a3d","#8a9a5b","#7d6fa8","#c76b8f","#5b7fa6","#a67c52","#9a5b8a","#6f9a7d","#a85252"];
+
+  const state = {
+    title: "Untitled Miniature",
+    notes: "",        // project-level markdown notes, shown in export/print
+    photos: [],       // {id, name, dataUrl, lastGroupId}
+    activePhotoId: null,
+    groups: [],       // {id, name, color, collapsed, photoId, isGeneral}
+    activeGroupId: null,
+    steps: [],        // {id, x, y (percent 0-100), photoId, groupId, stepType, title, colorHex, paintName, technique, notes}
+    activeId: null,
+    nextNum: 1,
+    pinsVisible: true
+  };
+
+  const el = {
+    projectTitle: document.getElementById('projectTitle'),
+    canvasWrap: document.getElementById('canvasWrap'),
+    dropzone: document.getElementById('dropzone'),
+    imageInput: document.getElementById('imageInput'),
+    stepsList: document.getElementById('stepsList'),
+    stepCount: document.getElementById('stepCount'),
+    toast: document.getElementById('toast'),
+    loadJsonInput: document.getElementById('loadJsonInput'),
+    modalOverlay: document.getElementById('modalOverlay'),
+    modalMessage: document.getElementById('modalMessage'),
+    modalInput: document.getElementById('modalInput'),
+    modalOk: document.getElementById('modalOk'),
+    modalCancel: document.getElementById('modalCancel'),
+    togglePinsBtn: document.getElementById('togglePinsBtn'),
+    toggleGroupsBtn: document.getElementById('toggleGroupsBtn'),
+    printBtn: document.getElementById('printBtn'),
+    projectNotesInput: document.getElementById('projectNotesInput'),
+  };
+
+  let canvasInner = null; // holds img + pins once image exists
+
+  function uid(){ return 's' + Math.random().toString(36).slice(2,9); }
+
+  function contrastTextColor(hex){
+    const h = hex.replace('#','');
+    const r = parseInt(h.substring(0,2),16);
+    const g = parseInt(h.substring(2,4),16);
+    const b = parseInt(h.substring(4,6),16);
+    // relative luminance (WCAG-ish, simplified sRGB)
+    const toLin = c => { c/=255; return c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+    const L = 0.2126*toLin(r) + 0.7152*toLin(g) + 0.0722*toLin(b);
+    return L > 0.42 ? '#1c1a17' : '#f5efe2';
+  }
+
+  /* ---------------- hover highlight ---------------- */
+  function highlightPins(matchFn){
+    document.querySelectorAll('.pin').forEach(p => {
+      const step = state.steps.find(s => s.id === p.dataset.id);
+      p.classList.toggle('dimmed', !!(step && !matchFn(step)));
+    });
+  }
+  function clearPinHighlight(){
+    document.querySelectorAll('.pin.dimmed').forEach(p => p.classList.remove('dimmed'));
+  }
+
+  /* ---------------- paint autocomplete ---------------- */
+  function buildPaintLibrary(){
+    // key: lowercase paint name -> { name, colorHex } of the first matching paint step seen.
+    // Only ever built from paint steps (not technique steps) — technique's
+    // "material/tool" text isn't a paint color and shouldn't be offered here.
+    const map = new Map();
+    state.steps.forEach(s => {
+      if (s.stepType === 'technique') return;
+      const name = (s.paintName || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (!map.has(key)) map.set(key, { name, colorHex: s.colorHex });
+    });
+    return map;
+  }
+
+  function showToast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> el.toast.classList.remove('show'), 2200);
+  }
+
+  /* ---------------- modal (in-page prompt/confirm) ---------------- */
+  let modalResolve = null;
+  function askText(message, defaultValue, okText){
+    return new Promise(resolve => {
+      modalResolve = resolve;
+      el.modalMessage.textContent = message;
+      el.modalInput.style.display = 'block';
+      el.modalInput.value = defaultValue || '';
+      el.modalOk.textContent = okText || 'OK';
+      el.modalOverlay.classList.add('show');
+      requestAnimationFrame(() => { el.modalInput.focus(); el.modalInput.select(); });
+    });
+  }
+  function askConfirm(message, okText){
+    return new Promise(resolve => {
+      modalResolve = resolve;
+      el.modalMessage.textContent = message;
+      el.modalInput.style.display = 'none';
+      el.modalOk.textContent = okText || 'OK';
+      el.modalOverlay.classList.add('show');
+    });
+  }
+  function closeModal(result){
+    el.modalOverlay.classList.remove('show');
+    if (modalResolve){ modalResolve(result); modalResolve = null; }
+  }
+  el.modalOk.addEventListener('click', () => {
+    closeModal(el.modalInput.style.display === 'none' ? true : el.modalInput.value);
+  });
+  el.modalCancel.addEventListener('click', () => closeModal(null));
+  el.modalOverlay.addEventListener('click', e => { if (e.target === el.modalOverlay) closeModal(null); });
+  el.modalInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') closeModal(el.modalInput.value);
+    if (e.key === 'Escape') closeModal(null);
+  });
+
+  /* ---------------- photos ---------------- */
+  function photoById(id){ return state.photos.find(p => p.id === id) || null; }
+  function groupsForPhoto(photoId){ return state.groups.filter(g => g.photoId === photoId); }
+  function generalGroupForPhoto(photoId){ return state.groups.find(g => g.photoId === photoId && g.isGeneral) || null; }
+
+  function createPhotoEntry(name, dataUrl){
+    const photo = { id: uid(), name, dataUrl, lastGroupId: null };
+    state.photos.push(photo);
+    const general = { id: uid(), name:'General', color: NEUTRAL_PIN, collapsed:false, photoId: photo.id, isGeneral:true };
+    state.groups.push(general);
+    photo.lastGroupId = general.id;
+    return photo;
+  }
+
+  function setActivePhoto(id){
+    const photo = photoById(id);
+    state.activePhotoId = id;
+    if (photo){
+      const general = generalGroupForPhoto(id);
+      state.activeGroupId = (state.groups.some(g => g.id === photo.lastGroupId) ? photo.lastGroupId : null)
+        || (general ? general.id : null);
+    } else {
+      state.activeGroupId = null;
+    }
+  }
+
+  function deletePhoto(id){
+    state.photos = state.photos.filter(p => p.id !== id);
+    state.groups = state.groups.filter(g => g.photoId !== id);
+    state.steps = state.steps.filter(s => s.photoId !== id);
+    colorSampleCache.delete(id);
+    if (state.activePhotoId === id){
+      if (state.photos.length) setActivePhoto(state.photos[0].id);
+      else { state.activePhotoId = null; state.activeGroupId = null; }
+    }
+  }
+
+  function addPhotosFromFiles(fileList){
+    const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    let remaining = files.length;
+    let firstNewId = null;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const photo = createPhotoEntry('Photo ' + (state.photos.length + 1), ev.target.result);
+        if (firstNewId === null) firstNewId = photo.id;
+        remaining--;
+        if (remaining === 0){
+          setActivePhoto(firstNewId);
+          renderPhotoBar();
+          renderGroupBar();
+          renderCanvas();
+          renderList();
+          showToast(files.length > 1 ? files.length + ' photos added' : 'Photo loaded — click on it to add a step');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------------- pill drag-to-reorder ---------------- */
+  // Reusable pointer-based reordering for a row of pills (photos or groups).
+  // Moves the actual DOM node live as you drag past a sibling's midpoint;
+  // the underlying data array is only reordered once, on drop, via onCommit.
+  function attachPillDragReorder(pill, barEl, pillSelector, onCommit){
+    pill.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      if (e.target.closest('.photo-x, .pill-x, .pill-dot, .pill-color-input')) return;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let dragging = false;
+
+      function move(ev){
+        if (!dragging){
+          if (Math.abs(ev.clientX - startX) < 5 && Math.abs(ev.clientY - startY) < 5) return;
+          dragging = true;
+          pill.classList.add('dragging');
+        }
+        const siblings = Array.from(barEl.querySelectorAll(pillSelector)).filter(p => p !== pill);
+        let placed = false;
+        for (const sib of siblings){
+          const rect = sib.getBoundingClientRect();
+          if (ev.clientX < rect.left + rect.width / 2){
+            barEl.insertBefore(pill, sib);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed){
+          const addBtn = barEl.querySelector('.add');
+          barEl.insertBefore(pill, addBtn || null);
+        }
+      }
+      function up(){
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+        if (dragging){
+          pill.classList.remove('dragging');
+          const order = Array.from(barEl.querySelectorAll(pillSelector)).map(p => p.dataset.id);
+          onCommit(order);
+        }
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', up);
+    });
+  }
+  function commitPhotoOrder(order){
+    const byId = new Map(state.photos.map(p => [p.id, p]));
+    const reordered = order.map(id => byId.get(id)).filter(Boolean);
+    if (reordered.length === state.photos.length) state.photos = reordered;
+    renderPhotoBar();
+  }
+  function commitGroupOrder(photoId, order){
+    const byId = new Map(groupsForPhoto(photoId).map(g => [g.id, g]));
+    const reordered = order.map(id => byId.get(id)).filter(Boolean);
+    const insertAt = state.groups.findIndex(g => g.photoId === photoId);
+    state.groups = state.groups.filter(g => g.photoId !== photoId);
+    state.groups.splice(insertAt, 0, ...reordered);
+    renderGroupBar();
+    renderList();
+  }
+
+  function renderPhotoBar(){
+    const bar = document.getElementById('photoBar');
+    const groupsPanel = document.getElementById('groupsPanel');
+    bar.innerHTML = '';
+    if (!state.photos.length){
+      bar.style.display = 'none';
+      groupsPanel.style.display = 'none';
+      return;
+    }
+    bar.style.display = 'flex';
+    groupsPanel.style.display = 'flex';
+    state.photos.forEach(photo => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'photo-pill' + (photo.id === state.activePhotoId ? ' active' : '');
+      pill.dataset.id = photo.id;
+      pill.innerHTML = '<img class="photo-thumb" src="' + photo.dataUrl + '" alt="">' +
+        '<span class="photo-label">' + escapeHtml(photo.name) + '</span>' +
+        (state.photos.length > 1 ? '<span class="photo-x" title="Remove photo">✕</span>' : '');
+      pill.addEventListener('click', e => {
+        if (e.target.closest('.photo-x')){
+          e.stopPropagation();
+          askConfirm('Remove "' + photo.name + '"? Its groups and steps go with it.', 'Remove').then(ok => {
+            if (ok){
+              deletePhoto(photo.id);
+              renderPhotoBar();
+              renderGroupBar();
+              renderCanvas();
+              renderList();
+            }
+          });
+          return;
+        }
+        if (photo.id !== state.activePhotoId){
+          setActivePhoto(photo.id);
+          renderPhotoBar();
+          renderGroupBar();
+          renderCanvas();
+          renderList();
+        }
+      });
+      pill.addEventListener('dblclick', e => {
+        e.stopPropagation();
+        askText('Rename photo', photo.name, 'Rename').then(name => {
+          if (name && name.trim()){
+            photo.name = name.trim();
+            renderPhotoBar();
+          }
+        });
+      });
+      attachPillDragReorder(pill, bar, '.photo-pill:not(.add)', commitPhotoOrder);
+      bar.appendChild(pill);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'photo-pill add';
+    addBtn.textContent = '+ Photo';
+    addBtn.addEventListener('click', () => el.imageInput.click());
+    bar.appendChild(addBtn);
+  }
+
+  /* ---------------- groups ---------------- */
+  function groupById(id){ return state.groups.find(g => g.id === id) || null; }
+  function stepsInGroup(gid){ return state.steps.filter(s => s.groupId === gid); }
+  function stepIndexInGroup(step){
+    return stepsInGroup(step.groupId).findIndex(s => s.id === step.id) + 1;
+  }
+  function nextGroupColor(){
+    const used = groupsForPhoto(state.activePhotoId).map(g => g.color);
+    const free = GROUP_COLORS.find(c => !used.includes(c));
+    return free || GROUP_COLORS[groupsForPhoto(state.activePhotoId).length % GROUP_COLORS.length];
+  }
+  function createGroup(name){
+    const g = { id: uid(), name: name || 'New group', color: nextGroupColor(), collapsed:false, photoId: state.activePhotoId, isGeneral:false };
+    state.groups.push(g);
+    state.activeGroupId = g.id;
+    const photo = photoById(state.activePhotoId);
+    if (photo) photo.lastGroupId = g.id;
+    return g;
+  }
+  function deleteGroup(id){
+    const g = groupById(id);
+    if (!g || g.isGeneral) return;
+    const general = generalGroupForPhoto(g.photoId);
+    state.steps.forEach(s => { if (s.groupId === id) s.groupId = general.id; });
+    state.groups = state.groups.filter(x => x.id !== id);
+    if (state.activeGroupId === id) state.activeGroupId = general.id;
+    state.photos.forEach(p => { if (p.lastGroupId === id) p.lastGroupId = general.id; });
+  }
+  function updateGroupColorLive(g){
+    document.querySelectorAll('.pin').forEach(p => {
+      const step = state.steps.find(s => s.id === p.dataset.id);
+      if (step && (step.groupId || 'general') === g.id){
+        p.style.setProperty('--ring-color', g.color);
+      }
+    });
+    const section = document.querySelector('.group-section[data-id="' + g.id + '"] .group-header');
+    if (section) section.style.setProperty('--group-color', g.color);
+  }
+
+  function renderGroupBar(){
+    const bar = document.getElementById('groupBar');
+    bar.innerHTML = '';
+    if (!state.activePhotoId) return;
+    groupsForPhoto(state.activePhotoId).forEach(g => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'group-pill' + (g.id === state.activeGroupId ? ' active' : '');
+      pill.dataset.id = g.id;
+      pill.style.setProperty('--pill-color', g.color);
+      pill.style.setProperty('--pill-text', contrastTextColor(g.color));
+      pill.title = 'Click to make this the active group';
+      pill.innerHTML = '<span class="pill-dot"></span><span class="pill-label">' + escapeHtml(g.name) + '</span>';
+      pill.addEventListener('click', () => {
+        state.activeGroupId = g.id;
+        const photo = photoById(state.activePhotoId);
+        if (photo) photo.lastGroupId = g.id;
+        g.collapsed = false;
+        renderGroupBar();
+        renderList();
+        scrollToGroupSection(g.id);
+      });
+      pill.addEventListener('mouseenter', () => highlightPins(s => s.groupId === g.id));
+      pill.addEventListener('mouseleave', clearPinHighlight);
+      attachPillDragReorder(pill, bar, '.group-pill:not(.add)', order => commitGroupOrder(state.activePhotoId, order));
+      bar.appendChild(pill);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'group-pill add';
+    addBtn.textContent = '+ Group';
+    addBtn.addEventListener('click', () => {
+      askText('Name this group (e.g. Helmet, Boots, Cloak)', '', 'Add group').then(name => {
+        if (name && name.trim()){
+          createGroup(name.trim());
+          renderGroupBar();
+          renderList();
+        }
+      });
+    });
+    bar.appendChild(addBtn);
+  }
+
+  /* ---------------- title ---------------- */
+  el.projectTitle.addEventListener('input', e => { state.title = e.target.value || "Untitled Miniature"; });
+
+  /* ---------------- project notes ---------------- */
+  function autoGrowProjectNotes(){
+    el.projectNotesInput.style.height = 'auto';
+    el.projectNotesInput.style.height = el.projectNotesInput.scrollHeight + 'px';
+  }
+  el.projectNotesInput.addEventListener('input', e => {
+    state.notes = e.target.value;
+    autoGrowProjectNotes();
+  });
+  requestAnimationFrame(autoGrowProjectNotes);
+
+  /* ---------------- pin visibility toggle ---------------- */
+  function setPinsToggleLabel(){
+    el.togglePinsBtn.classList.toggle('pins-off', !state.pinsVisible);
+    el.togglePinsBtn.innerHTML = '<span class="eye-icon">👁</span> ' + (state.pinsVisible ? 'Hide pins' : 'Show pins');
+  }
+  el.togglePinsBtn.addEventListener('click', () => {
+    state.pinsVisible = !state.pinsVisible;
+    el.canvasWrap.classList.toggle('hide-pins', !state.pinsVisible);
+    setPinsToggleLabel();
+  });
+
+  /* ---------------- expand/collapse all groups ---------------- */
+  function updateToggleGroupsBtn(){
+    const groups = state.activePhotoId ? groupsForPhoto(state.activePhotoId) : [];
+    if (!groups.length){
+      el.toggleGroupsBtn.style.display = 'none';
+      return;
+    }
+    el.toggleGroupsBtn.style.display = '';
+    el.toggleGroupsBtn.textContent = groups.some(g => !g.collapsed) ? 'Collapse all' : 'Expand all';
+  }
+  el.toggleGroupsBtn.addEventListener('click', () => {
+    const groups = groupsForPhoto(state.activePhotoId);
+    const collapseAll = groups.some(g => !g.collapsed);
+    groups.forEach(g => { g.collapsed = collapseAll; });
+    renderList();
+  });
+
+  /* ---------------- image loading ---------------- */
+  el.dropzone.addEventListener('click', () => el.imageInput.click());
+  el.imageInput.addEventListener('change', e => {
+    addPhotosFromFiles(e.target.files);
+    e.target.value = '';
+  });
+  ;['dragover','dragenter'].forEach(evt => el.canvasWrap.addEventListener(evt, e=>{
+    e.preventDefault(); el.canvasWrap.classList.add('drag');
+  }));
+  ;['dragleave','drop'].forEach(evt => el.canvasWrap.addEventListener(evt, e=>{
+    e.preventDefault(); el.canvasWrap.classList.remove('drag');
+  }));
+  el.canvasWrap.addEventListener('drop', e => {
+    addPhotosFromFiles(e.dataTransfer.files);
+  });
+
+  function renderCanvas(){
+    el.canvasWrap.innerHTML = '';
+    el.canvasWrap.appendChild(el.togglePinsBtn);
+    const photo = photoById(state.activePhotoId);
+    el.togglePinsBtn.style.display = photo ? '' : 'none';
+    if (!photo){
+      el.canvasWrap.classList.remove('has-image');
+      el.canvasWrap.appendChild(el.dropzone);
+      return;
+    }
+    el.canvasWrap.classList.add('has-image');
+    el.canvasWrap.classList.toggle('hide-pins', !state.pinsVisible);
+    const inner = document.createElement('div');
+    inner.className = 'canvas-inner';
+    inner.id = 'canvasInner';
+
+    const img = document.createElement('img');
+    img.src = photo.dataUrl;
+    img.draggable = false;
+    img.alt = photo.name;
+    inner.appendChild(img);
+
+    el.canvasWrap.appendChild(inner);
+    canvasInner = inner;
+
+    inner.addEventListener('click', onCanvasClick);
+    state.steps.filter(s => s.photoId === photo.id).forEach(s => renderPin(s, inner));
+  }
+
+  /* ---------------- color sampling from photo ---------------- */
+  const colorSampleCache = new Map(); // photoId -> { ctx, naturalWidth, naturalHeight }
+
+  function getSampleContext(photo, imgEl){
+    const cached = colorSampleCache.get(photo.id);
+    if (cached && cached.naturalWidth === imgEl.naturalWidth && cached.naturalHeight === imgEl.naturalHeight){
+      return cached;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = imgEl.naturalWidth;
+    canvas.height = imgEl.naturalHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(imgEl, 0, 0);
+    const entry = { ctx, naturalWidth: imgEl.naturalWidth, naturalHeight: imgEl.naturalHeight };
+    colorSampleCache.set(photo.id, entry);
+    return entry;
+  }
+
+  function sampleColorAt(photo, imgEl, xPercent, yPercent){
+    try{
+      const { ctx, naturalWidth, naturalHeight } = getSampleContext(photo, imgEl);
+      if (!naturalWidth || !naturalHeight) return null;
+      const px = Math.min(naturalWidth - 1, Math.max(0, Math.round((xPercent / 100) * naturalWidth)));
+      const py = Math.min(naturalHeight - 1, Math.max(0, Math.round((yPercent / 100) * naturalHeight)));
+      const [r, g, b] = ctx.getImageData(px, py, 1, 1).data;
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }catch(err){
+      return null; // fall back gracefully to the default palette
+    }
+  }
+
+  function onCanvasClick(e){
+    if (e.target.closest('.pin')) return; // clicking a pin shouldn't create a new one
+    const rect = canvasInner.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const photo = photoById(state.activePhotoId);
+    const imgEl = canvasInner.querySelector('img');
+    const sampled = (photo && imgEl) ? sampleColorAt(photo, imgEl, x, y) : null;
+    addStep(x, y, sampled);
+  }
+
+  /* ---------------- steps / pins ---------------- */
+  function addStep(x, y, presetColor){
+    const step = {
+      id: uid(),
+      x: Math.min(99, Math.max(1, x)),
+      y: Math.min(99, Math.max(1, y)),
+      photoId: state.activePhotoId,
+      groupId: state.activeGroupId,
+      stepType: 'paint',
+      colorHex: presetColor || PIN_COLORS[state.steps.length % PIN_COLORS.length],
+      paintName: '',
+      mixNames: [],
+      technique: TECHNIQUES[0],
+      notes: ''
+    };
+    state.steps.push(step);
+    state.activeId = step.id;
+    const group = groupById(step.groupId);
+    if (group) group.collapsed = false;
+    renderPin(step, canvasInner);
+    renderList();
+    scrollToCard(step.id);
+    focusPaintField(step.id);
+  }
+
+  function renderPin(step, container){
+    const target = container || canvasInner;
+    const pin = document.createElement('div');
+    const group = groupById(step.groupId);
+    pin.className = 'pin';
+    pin.dataset.id = step.id;
+    pin.style.left = step.x + '%';
+    pin.style.top = step.y + '%';
+    pin.style.setProperty('--ring-color', group ? group.color : 'transparent');
+    const num = stepIndexInGroup(step);
+    pin.style.background = step.colorHex;
+    pin.innerHTML = '<span>' + num + '</span>';
+    pin.querySelector('span').style.color = contrastTextColor(step.colorHex);
+    pin.title = group && !group.isGeneral ? group.name : '';
+    pin.addEventListener('click', ev => { ev.stopPropagation(); setActive(step.id); });
+    pin.addEventListener('pointerdown', startDrag);
+    target.appendChild(pin);
+  }
+
+  function startDrag(e){
+    const pin = e.currentTarget;
+    const id = pin.dataset.id;
+    const step = state.steps.find(s => s.id === id);
+    if (!step) return;
+    pin.classList.add('dragging');
+    pin.setPointerCapture(e.pointerId);
+    setActive(id);
+
+    const rect = canvasInner.getBoundingClientRect();
+    const startClientX = e.clientX;
+    const startClientY = e.clientY;
+    const startX = step.x;
+    const startY = step.y;
+
+    function move(ev){
+      const dxPct = ((ev.clientX - startClientX) / rect.width) * 100;
+      const dyPct = ((ev.clientY - startClientY) / rect.height) * 100;
+      const x = Math.min(99, Math.max(1, startX + dxPct));
+      const y = Math.min(99, Math.max(1, startY + dyPct));
+      pin.style.left = x + '%';
+      pin.style.top = y + '%';
+      step.x = x; step.y = y;
+    }
+    function up(ev){
+      pin.classList.remove('dragging');
+      pin.removeEventListener('pointermove', move);
+      pin.removeEventListener('pointerup', up);
+    }
+    pin.addEventListener('pointermove', move);
+    pin.addEventListener('pointerup', up);
+  }
+
+  function setActive(id){
+    state.activeId = id;
+    const step = state.steps.find(s => s.id === id);
+    const group = step ? groupById(step.groupId) : null;
+    if (group && group.collapsed){
+      group.collapsed = false;
+      renderList(); // rebuilds the card fresh, already marked active from state.activeId
+    } else {
+      document.querySelectorAll('.card').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+    }
+    document.querySelectorAll('.pin').forEach(p => p.classList.toggle('active', p.dataset.id === id));
+    scrollToCard(id);
+  }
+
+  function scrollToCard(id){
+    const card = document.querySelector('.card[data-id="'+id+'"]');
+    if (card) card.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function scrollToGroupSection(id){
+    const section = document.querySelector('.group-section[data-id="'+id+'"]');
+    if (section) section.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function focusPaintField(id){
+    requestAnimationFrame(() => {
+      const field = document.querySelector('.card[data-id="'+id+'"] [data-f="paintName"]');
+      if (field) field.focus();
+    });
+  }
+
+  function removeStep(id){
+    state.steps = state.steps.filter(s => s.id !== id);
+    renderCanvas();
+    renderList();
+  }
+
+  function moveStep(id, dir){
+    const step = state.steps.find(s => s.id === id);
+    if (!step) return;
+    const gid = step.groupId || 'general';
+    const siblings = stepsInGroup(gid);
+    const i = siblings.findIndex(s => s.id === id);
+    const j = i + dir;
+    if (j < 0 || j >= siblings.length) return;
+    const other = siblings[j];
+    const ai = state.steps.indexOf(step);
+    const bi = state.steps.indexOf(other);
+    [state.steps[ai], state.steps[bi]] = [state.steps[bi], state.steps[ai]];
+    renderCanvas();
+    renderList();
+    setActive(id);
+  }
+
+  function renderList(){
+    const photo = photoById(state.activePhotoId);
+    const total = photo ? state.steps.filter(s => s.photoId === photo.id).length : 0;
+    el.stepCount.textContent = total + (total === 1 ? ' step' : ' steps');
+    el.stepsList.innerHTML = '';
+    updateToggleGroupsBtn();
+    if (!photo){
+      const p = document.createElement('p');
+      p.className = 'empty-note';
+      p.textContent = 'Upload a photo, then click on it to add your first step — base coat, wash, highlight, glaze, whatever comes next on the model.';
+      el.stepsList.appendChild(p);
+      return;
+    }
+    groupsForPhoto(photo.id).forEach(g => el.stepsList.appendChild(buildGroupSection(g)));
+  }
+
+  function buildGroupSection(g){
+    const section = document.createElement('div');
+    section.className = 'group-section';
+    section.dataset.id = g.id;
+    const steps = stepsInGroup(g.id);
+
+    const header = document.createElement('div');
+    header.className = 'group-header';
+    header.style.setProperty('--group-color', g.color);
+    header.innerHTML =
+      '<span class="group-chevron">' + (g.collapsed ? '▸' : '▾') + '</span>' +
+      '<span class="group-dot" title="Change color"></span>' +
+      '<input type="color" class="group-color-input" value="' + g.color + '" tabindex="-1">' +
+      '<span class="group-name" title="Double-click to rename">' + escapeHtml(g.name) + '</span>' +
+      '<span class="group-count">' + steps.length + '</span>' +
+      (!g.isGeneral ? '<button type="button" class="icon-btn danger group-delete" title="Delete group">✕</button>' : '');
+    const colorInput = header.querySelector('.group-color-input');
+    colorInput.addEventListener('input', e => {
+      g.color = e.target.value;
+      header.style.setProperty('--group-color', g.color);
+      updateGroupColorLive(g);
+    });
+    colorInput.addEventListener('change', () => {
+      renderGroupBar();
+      renderList();
+    });
+    header.querySelector('.group-dot').addEventListener('click', e => {
+      e.stopPropagation();
+      colorInput.click();
+    });
+    header.querySelector('.group-name').addEventListener('dblclick', e => {
+      e.stopPropagation();
+      askText('Rename group', g.name, 'Rename').then(name => {
+        if (name && name.trim()){
+          g.name = name.trim();
+          renderGroupBar();
+          renderList();
+        }
+      });
+    });
+    const deleteBtn = header.querySelector('.group-delete');
+    if (deleteBtn){
+      deleteBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        askConfirm('Delete group "' + g.name + '"? Its steps move to General.', 'Delete').then(ok => {
+          if (ok){
+            deleteGroup(g.id);
+            renderGroupBar();
+            renderCanvas();
+            renderList();
+          }
+        });
+      });
+    }
+    header.addEventListener('click', () => { g.collapsed = !g.collapsed; renderList(); });
+    header.addEventListener('mouseenter', () => highlightPins(s => s.groupId === g.id));
+    header.addEventListener('mouseleave', clearPinHighlight);
+    section.appendChild(header);
+
+    if (!g.collapsed){
+      const body = document.createElement('div');
+      body.className = 'group-body';
+      if (!steps.length){
+        const p = document.createElement('p');
+        p.className = 'empty-note';
+        p.style.padding = '6px 4px';
+        p.textContent = g.id === state.activeGroupId
+          ? 'This group is active — click the photo to add a step here.'
+          : 'No steps in this group yet.';
+        body.appendChild(p);
+      } else {
+        steps.forEach((step, i) => body.appendChild(buildCard(step, i)));
+      }
+      section.appendChild(body);
+    }
+    return section;
+  }
+
+  function buildCard(step, i){
+    const card = document.createElement('div');
+    card.className = 'card' + (state.activeId === step.id ? ' active' : '');
+    card.dataset.id = step.id;
+    card.addEventListener('click', () => setActive(step.id));
+    card.addEventListener('mouseenter', () => highlightPins(s => s.id === step.id));
+    card.addEventListener('mouseleave', clearPinHighlight);
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="badge">${i+1}</div>
+        <div class="card-menu">
+          <button class="icon-btn" data-act="up" title="Move up">↑</button>
+          <button class="icon-btn" data-act="down" title="Move down">↓</button>
+          <button class="icon-btn danger" data-act="del" title="Delete step">✕</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:0 0 auto;">
+          <label>Color</label>
+          <div class="swatch-row">
+            <input type="color" data-f="colorHex" value="${step.colorHex}">
+          </div>
+        </div>
+        <div class="field">
+          <label>Hex</label>
+          <input type="text" class="hex-input" data-f="hex" value="${step.colorHex.toUpperCase()}" maxlength="7">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Paint / brand</label>
+          <div class="paint-input-wrap">
+            <input type="text" data-f="paintName" autocomplete="off" placeholder="e.g. Citadel Retributor Armour" value="${escapeAttr(step.paintName)}">
+          </div>
+          <div class="mix-list" data-mix-list>
+            ${(step.mixNames || []).map((name, mi) => `
+              <div class="mix-row" data-mix-index="${mi}">
+                <input type="text" data-mix-input autocomplete="off" placeholder="another paint to mix in" value="${escapeAttr(name)}">
+                <button type="button" class="mix-remove" data-act="remove-mix" title="Remove">✕</button>
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" class="mix-add-btn" data-act="add-mix">+ mix in another paint</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Paint/Technique/Product</label>
+          <select data-f="technique">
+            ${TECHNIQUES.map(t => `<option ${t===step.technique?'selected':''}>${t}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:2px;">
+        <div class="field">
+          <label>Notes</label>
+          <textarea data-f="notes" placeholder="Dilution, layering order, brush, tips for next time…">${escapeHtml(step.notes)}</textarea>
+        </div>
+      </div>
+    `;
+
+    // wire fields
+    card.querySelector('[data-f="colorHex"]').addEventListener('input', e => {
+      step.colorHex = e.target.value;
+      card.querySelector('.hex-input').value = e.target.value.toUpperCase();
+      updatePinColor(step);
+    });
+    card.querySelector('.hex-input').addEventListener('change', e => {
+      let v = e.target.value.trim();
+      if (!v.startsWith('#')) v = '#' + v;
+      if (/^#[0-9a-fA-F]{6}$/.test(v)){
+        step.colorHex = v;
+        card.querySelector('[data-f="colorHex"]').value = v;
+        updatePinColor(step);
+      } else {
+        e.target.value = step.colorHex.toUpperCase();
+      }
+    });
+
+    const applyColor = (colorHex) => {
+      step.colorHex = colorHex;
+      const colorInput = card.querySelector('[data-f="colorHex"]');
+      const hexInput = card.querySelector('.hex-input');
+      if (colorInput) colorInput.value = colorHex;
+      if (hexInput) hexInput.value = colorHex.toUpperCase();
+      updatePinColor(step);
+    };
+
+    // Reusable paint-name autocomplete. Anchors the suggestion box to the
+    // input's own immediate wrapper (not the whole .field), since the
+    // paint field now has a mix-list and an "add mix" button stacked below
+    // it — anchoring to .field pushed the dropdown down past all of that.
+    function attachPaintAutocomplete(inputEl, { onInput, syncColorOnMatch }){
+      const anchor = inputEl.parentElement;
+      let suggestBox = null;
+      let suggestItems = [];
+      let activeIndex = -1;
+
+      const closeSuggestions = () => {
+        if (suggestBox){ suggestBox.remove(); suggestBox = null; }
+        suggestItems = [];
+        activeIndex = -1;
+      };
+      const setActiveIndex = idx => {
+        activeIndex = idx;
+        suggestItems.forEach((it, i) => it.el.classList.toggle('active', i === idx));
+        if (idx >= 0 && suggestItems[idx]) suggestItems[idx].el.scrollIntoView({ block: 'nearest' });
+      };
+      const select = (name, colorHex) => {
+        inputEl.value = name;
+        onInput(name);
+        if (syncColorOnMatch) applyColor(colorHex);
+        closeSuggestions();
+      };
+      const openSuggestions = () => {
+        closeSuggestions();
+        const query = inputEl.value.trim().toLowerCase();
+        const lib = Array.from(buildPaintLibrary().values());
+        const matches = (query ? lib.filter(v => v.name.toLowerCase().includes(query)) : lib).slice(0, 8);
+        if (!matches.length) return;
+        suggestBox = document.createElement('div');
+        suggestBox.className = 'paint-suggest';
+        suggestItems = matches.map((m, idx) => {
+          const item = document.createElement('div');
+          item.className = 'paint-suggest-item';
+          item.innerHTML = '<span class="paint-suggest-swatch" style="background:' + m.colorHex + '"></span><span>' + escapeHtml(m.name) + '</span>';
+          item.addEventListener('mousedown', ev => {
+            ev.preventDefault(); // keep focus so blur doesn't close before click registers
+            select(m.name, m.colorHex);
+          });
+          item.addEventListener('mouseenter', () => setActiveIndex(idx));
+          suggestBox.appendChild(item);
+          return { el: item, name: m.name, colorHex: m.colorHex };
+        });
+        anchor.appendChild(suggestBox);
+      };
+
+      inputEl.addEventListener('input', e => {
+        onInput(e.target.value);
+        // Only sync the color here — never touch inputEl.value while the
+        // person is actively typing, or a trailing space gets silently
+        // reverted the instant the trimmed text matches a known paint.
+        if (syncColorOnMatch){
+          const match = buildPaintLibrary().get(e.target.value.trim().toLowerCase());
+          if (match) applyColor(match.colorHex);
+        }
+        openSuggestions();
+      });
+      inputEl.addEventListener('keydown', e => {
+        if (!suggestBox || !suggestItems.length) return;
+        if (e.key === 'ArrowDown'){
+          e.preventDefault();
+          setActiveIndex(Math.min(activeIndex + 1, suggestItems.length - 1));
+        } else if (e.key === 'ArrowUp'){
+          e.preventDefault();
+          setActiveIndex(Math.max(activeIndex - 1, 0));
+        } else if (e.key === 'Enter'){
+          if (activeIndex >= 0){
+            e.preventDefault();
+            const chosen = suggestItems[activeIndex];
+            select(chosen.name, chosen.colorHex);
+          }
+        } else if (e.key === 'Escape'){
+          closeSuggestions();
+        }
+      });
+      inputEl.addEventListener('focus', openSuggestions);
+      inputEl.addEventListener('blur', () => setTimeout(closeSuggestions, 150));
+    }
+
+    const paintInput = card.querySelector('[data-f="paintName"]');
+    attachPaintAutocomplete(paintInput, {
+      onInput: (val) => { step.paintName = val; },
+      syncColorOnMatch: true
+    });
+
+    // mixed-in paints — subtle secondary paint names, no color of their own,
+    // but the same searchable autocomplete as the primary paint field
+    if (!Array.isArray(step.mixNames)) step.mixNames = [];
+    card.querySelectorAll('.mix-row').forEach(row => {
+      const idx = Number(row.dataset.mixIndex);
+      const input = row.querySelector('[data-mix-input]');
+      attachPaintAutocomplete(input, {
+        onInput: (val) => { step.mixNames[idx] = val; },
+        syncColorOnMatch: false
+      });
+      input.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (!step.mixNames[idx] || !step.mixNames[idx].trim()){
+            step.mixNames.splice(idx, 1);
+            renderList();
+          }
+        }, 160); // after the autocomplete's own blur-close, so a click on a suggestion isn't undone
+      });
+      row.querySelector('[data-act="remove-mix"]').addEventListener('click', ev => {
+        ev.stopPropagation();
+        step.mixNames.splice(idx, 1);
+        renderList();
+      });
+    });
+    card.querySelector('[data-act="add-mix"]').addEventListener('click', ev => {
+      ev.stopPropagation();
+      step.mixNames.push('');
+      renderList();
+      requestAnimationFrame(() => {
+        const rows = document.querySelectorAll('.card[data-id="'+step.id+'"] .mix-row [data-mix-input]');
+        const last = rows[rows.length - 1];
+        if (last) last.focus();
+      });
+    });
+
+    card.querySelector('[data-f="technique"]').addEventListener('change', e => { step.technique = e.target.value; });
+    const notesField = card.querySelector('[data-f="notes"]');
+    const autoGrowNotes = () => {
+      notesField.style.height = 'auto';
+      notesField.style.height = notesField.scrollHeight + 'px';
+    };
+    notesField.addEventListener('input', e => { step.notes = e.target.value; autoGrowNotes(); });
+    requestAnimationFrame(autoGrowNotes);
+
+    card.querySelector('[data-act="up"]').addEventListener('click', ev => { ev.stopPropagation(); moveStep(step.id, -1); });
+    card.querySelector('[data-act="down"]').addEventListener('click', ev => { ev.stopPropagation(); moveStep(step.id, 1); });
+    card.querySelector('[data-act="del"]').addEventListener('click', ev => { ev.stopPropagation(); removeStep(step.id); });
+
+    return card;
+  }
+
+  function updatePinColor(step){
+    const pin = document.querySelector('.pin[data-id="'+step.id+'"]');
+    if (pin){
+      pin.style.background = step.colorHex;
+      pin.querySelector('span').style.color = contrastTextColor(step.colorHex);
+    }
+  }
+
+  function escapeHtml(str){
+    return (str||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  }
+  function escapeAttr(str){
+    return (str||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  }
+  function stepLabel(s){
+    const base = s.paintName || s.technique || 'Step';
+    const mixes = (s.mixNames || []).filter(n => n && n.trim());
+    return mixes.length ? base + ' + ' + mixes.join(' + ') : base;
+  }
+
+  /* ---------------- print ---------------- */
+  function buildPrintStepEl(s, i){
+    const step = document.createElement('div');
+    step.className = 'print-step';
+    const swatch = '<span class="print-swatch" style="background:' + s.colorHex + '"></span>';
+    const label = stepLabel(s);
+    step.innerHTML = '<div class="print-step-title">' + swatch + (i+1) + '. ' + escapeHtml(label) + '</div>';
+    const metaParts = [s.colorHex.toUpperCase()];
+    if (s.technique !== label) metaParts.push(s.technique);
+    const meta = document.createElement('div');
+    meta.className = 'print-step-meta';
+    meta.textContent = metaParts.join(' · ');
+    step.appendChild(meta);
+    if (s.notes){
+      const notes = document.createElement('div');
+      notes.className = 'print-step-notes';
+      notes.textContent = s.notes;
+      step.appendChild(notes);
+    }
+    return step;
+  }
+
+  function buildPhotoPinsElement(photo){
+    const inner = document.createElement('div');
+    inner.className = 'canvas-inner';
+    const img = document.createElement('img');
+    img.src = photo.dataUrl;
+    img.alt = photo.name;
+    inner.appendChild(img);
+    state.steps.filter(s => s.photoId === photo.id).forEach(s => renderPin(s, inner));
+    return inner;
+  }
+
+  function buildPrintView(){
+    document.getElementById('printTitle').textContent = state.title;
+    document.getElementById('printMeta').textContent = 'Printed ' + new Date().toLocaleDateString();
+
+    const notesEl = document.getElementById('printNotes');
+    if (state.notes && state.notes.trim()){
+      notesEl.textContent = state.notes.trim();
+      notesEl.style.display = '';
+    } else {
+      notesEl.style.display = 'none';
+    }
+
+    const photosWrap = document.getElementById('printPhotos');
+    photosWrap.innerHTML = '';
+    const multi = state.photos.length > 1;
+
+    state.photos.forEach(photo => {
+      const block = document.createElement('div');
+      block.className = 'print-photo-block';
+      if (multi){
+        const h2 = document.createElement('h2');
+        h2.textContent = photo.name;
+        block.appendChild(h2);
+      }
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'print-image-wrap';
+      imgWrap.appendChild(buildPhotoPinsElement(photo));
+      block.appendChild(imgWrap);
+
+      groupsForPhoto(photo.id).filter(g => stepsInGroup(g.id).length).forEach(g => {
+        const section = document.createElement('div');
+        section.className = 'print-group';
+        const h3 = document.createElement('h3');
+        h3.textContent = g.name;
+        section.appendChild(h3);
+        stepsInGroup(g.id).forEach((s, i) => section.appendChild(buildPrintStepEl(s, i)));
+        block.appendChild(section);
+      });
+
+      photosWrap.appendChild(block);
+    });
+  }
+
+  el.printBtn.addEventListener('click', () => {
+    if (!state.photos.length){
+      showToast('Add a photo before printing');
+      return;
+    }
+    buildPrintView();
+    window.print();
+  });
+
+  document.getElementById('clearPinsBtn').addEventListener('click', () => {
+    const photo = photoById(state.activePhotoId);
+    if (!photo || !state.steps.some(s => s.photoId === photo.id)) return;
+    askConfirm('Remove all steps on "' + photo.name + '"? This keeps the photo but clears its notes.', 'Clear steps').then(ok => {
+      if (ok){
+        state.steps = state.steps.filter(s => s.photoId !== photo.id);
+        state.activeId = null;
+        renderCanvas();
+        renderList();
+      }
+    });
+  });
+
+  document.getElementById('newProjectBtn').addEventListener('click', () => {
+    askConfirm('Start a new project? Unsaved work will be lost unless you exported it.', 'Start new').then(ok => {
+      if (!ok) return;
+      state.title = 'Untitled Miniature';
+      state.notes = '';
+      state.photos = [];
+      state.groups = [];
+      state.steps = [];
+      state.activePhotoId = null;
+      state.activeGroupId = null;
+      state.activeId = null;
+      state.pinsVisible = true;
+      setPinsToggleLabel();
+      el.projectTitle.value = state.title;
+      el.projectNotesInput.value = '';
+      autoGrowProjectNotes();
+      renderPhotoBar();
+      renderGroupBar();
+      renderCanvas();
+      renderList();
+    });
+  });
+
+  /* ---------------- export: JSON ---------------- */
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const data = {
+      format: 'paint-log',
+      version: 3,
+      title: state.title,
+      notes: state.notes,
+      exportedAt: new Date().toISOString(),
+      photos: state.photos.map(({id,name,dataUrl}) => ({id,name,dataUrl})),
+      groups: state.groups.map(({id,name,color,collapsed,photoId,isGeneral}) =>
+        ({id,name,color,collapsed: !!collapsed,photoId,isGeneral: !!isGeneral})),
+      steps: state.steps.map(({id,x,y,photoId,groupId,stepType,colorHex,paintName,mixNames,technique,notes}) =>
+        ({id,x,y,photoId,groupId,stepType,colorHex,paintName,mixNames,technique,notes}))
+    };
+    downloadFile(JSON.stringify(data, null, 2), slug(state.title) + '.json', 'application/json');
+    showToast('Saved project as JSON');
+  });
+
+  /* ---------------- export: Markdown ---------------- */
+  document.getElementById('exportMdBtn').addEventListener('click', () => {
+    const lines = [];
+    lines.push('# ' + state.title, '');
+    lines.push('_Logged ' + new Date().toLocaleDateString() + ' with Paint Log_', '');
+    if (state.notes && state.notes.trim()){
+      lines.push(state.notes.trim(), '');
+    }
+    if (!state.photos.length){
+      lines.push('_No photos or steps recorded yet._');
+    } else {
+      const multi = state.photos.length > 1;
+      state.photos.forEach(photo => {
+        if (multi) lines.push('## ' + photo.name, '');
+        lines.push('![' + (photo.name || 'Reference photo') + '](' + photo.dataUrl + ')', '');
+        groupsForPhoto(photo.id).filter(g => stepsInGroup(g.id).length).forEach(g => {
+          lines.push((multi ? '### ' : '## ') + g.name, '');
+          stepsInGroup(g.id).forEach((s, i) => {
+            lines.push((multi ? '#### ' : '### ') + (i+1) + '. ' + stepLabel(s), '');
+            lines.push('| | |', '|---|---|');
+            lines.push('| **Color** | `' + s.colorHex.toUpperCase() + '` |');
+            if (s.paintName) lines.push('| **Paint / brand** | ' + s.paintName + ' |');
+            const mixes = (s.mixNames || []).filter(n => n && n.trim());
+            if (mixes.length) lines.push('| **Mixed with** | ' + mixes.join(', ') + ' |');
+            lines.push('| **Paint/Technique/Product** | ' + s.technique + ' |');
+            lines.push('');
+            if (s.notes) lines.push(s.notes.split('\n').join('  \n'), '');
+          });
+        });
+      });
+    }
+    downloadFile(lines.join('\n'), slug(state.title) + '.md', 'text/markdown');
+    showToast('Exported as Markdown');
+  });
+
+  function slug(str){
+    return (str||'untitled').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') || 'untitled';
+  }
+
+  function downloadFile(content, filename, mime){
+    const blob = new Blob([content], {type: mime});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* ---------------- load JSON ---------------- */
+  document.getElementById('loadJsonBtn').addEventListener('click', () => el.loadJsonInput.click());
+  el.loadJsonInput.addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try{
+        const data = JSON.parse(ev.target.result);
+        state.title = data.title || 'Untitled Miniature';
+        state.notes = typeof data.notes === 'string' ? data.notes : '';
+
+        let photos, groups, steps;
+
+        if (Array.isArray(data.photos) && data.photos.length){
+          // current (v3+) format
+          photos = data.photos.map(p => ({
+            id: p.id || uid(),
+            name: p.name || 'Photo',
+            dataUrl: p.dataUrl || '',
+            lastGroupId: null
+          }));
+          groups = Array.isArray(data.groups) ? data.groups.map(g => ({
+            id: g.id || uid(),
+            name: g.name || 'Group',
+            color: /^#[0-9a-fA-F]{6}$/.test(g.color) ? g.color : NEUTRAL_PIN,
+            collapsed: !!g.collapsed,
+            photoId: g.photoId,
+            isGeneral: !!g.isGeneral
+          })).filter(g => photos.some(p => p.id === g.photoId)) : [];
+          steps = Array.isArray(data.steps) ? data.steps.map(s => {
+            const photoId = photos.some(p => p.id === s.photoId) ? s.photoId : photos[0].id;
+            const validGroup = groups.find(g => g.id === s.groupId && g.photoId === photoId);
+            return {
+              id: s.id || uid(),
+              x: typeof s.x === 'number' ? s.x : 50,
+              y: typeof s.y === 'number' ? s.y : 50,
+              photoId,
+              groupId: validGroup ? validGroup.id : null, // resolved to a general group below if still null
+              stepType: s.stepType === 'technique' ? 'technique' : 'paint',
+              colorHex: /^#[0-9a-fA-F]{6}$/.test(s.colorHex) ? s.colorHex : '#c08a3e',
+              paintName: s.paintName || '',
+              mixNames: Array.isArray(s.mixNames) ? s.mixNames.filter(n => typeof n === 'string') : [],
+              technique: TECHNIQUES.includes(s.technique) ? s.technique : TECHNIQUES[0],
+              notes: s.notes || ''
+            };
+          }) : [];
+        } else if (data.image){
+          // legacy (v1/v2) single-image format — migrate into one photo
+          const photo = { id: uid(), name: 'Photo 1', dataUrl: data.image, lastGroupId: null };
+          photos = [photo];
+          const general = { id: uid(), name:'General', color: NEUTRAL_PIN, collapsed:false, photoId: photo.id, isGeneral:true };
+          const rest = Array.isArray(data.groups)
+            ? data.groups.filter(g => g.id !== 'general').map(g => ({
+                id: g.id || uid(),
+                name: g.name || 'Group',
+                color: /^#[0-9a-fA-F]{6}$/.test(g.color) ? g.color : NEUTRAL_PIN,
+                collapsed: !!g.collapsed,
+                photoId: photo.id,
+                isGeneral: false
+              }))
+            : [];
+          groups = [general, ...rest];
+          steps = Array.isArray(data.steps) ? data.steps.map(s => {
+            const gid = (!s.groupId || s.groupId === 'general') ? general.id : s.groupId;
+            const validGroup = groups.find(g => g.id === gid);
+            return {
+              id: s.id || uid(),
+              x: typeof s.x === 'number' ? s.x : 50,
+              y: typeof s.y === 'number' ? s.y : 50,
+              photoId: photo.id,
+              groupId: validGroup ? validGroup.id : general.id,
+              stepType: s.stepType === 'technique' ? 'technique' : 'paint',
+              colorHex: /^#[0-9a-fA-F]{6}$/.test(s.colorHex) ? s.colorHex : '#c08a3e',
+              paintName: s.paintName || '',
+              mixNames: Array.isArray(s.mixNames) ? s.mixNames.filter(n => typeof n === 'string') : [],
+              technique: TECHNIQUES.includes(s.technique) ? s.technique : TECHNIQUES[0],
+              notes: s.notes || ''
+            };
+          }) : [];
+        } else {
+          photos = []; groups = []; steps = [];
+        }
+
+        // make sure every photo has a general group, and every step lands somewhere valid
+        photos.forEach(p => {
+          if (!groups.some(g => g.photoId === p.id && g.isGeneral)){
+            groups.push({ id: uid(), name:'General', color: NEUTRAL_PIN, collapsed:false, photoId: p.id, isGeneral:true });
+          }
+          p.lastGroupId = groups.find(g => g.photoId === p.id && g.isGeneral).id;
+        });
+        steps.forEach(s => {
+          if (!s.groupId || !groups.some(g => g.id === s.groupId)){
+            const fallback = groups.find(g => g.photoId === s.photoId && g.isGeneral);
+            s.groupId = fallback ? fallback.id : null;
+          }
+        });
+
+        state.photos = photos;
+        state.groups = groups;
+        state.steps = steps;
+        if (photos.length) setActivePhoto(photos[0].id);
+        else { state.activePhotoId = null; state.activeGroupId = null; }
+        state.activeId = null;
+        el.projectTitle.value = state.title;
+        el.projectNotesInput.value = state.notes;
+        requestAnimationFrame(autoGrowProjectNotes);
+        renderPhotoBar();
+        renderGroupBar();
+        renderCanvas();
+        renderList();
+        showToast('Project loaded');
+      }catch(err){
+        askConfirm('Could not read that file — is it a Paint Log JSON export?', 'OK');
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  });
+
+  /* ---------------- init ---------------- */
+  renderPhotoBar();
+  renderGroupBar();
+  renderCanvas();
+  renderList();
+})();
+</script>
+</body>
+</html>

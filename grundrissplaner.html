@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grundrissplaner Elektro</title>
+<meta name="claude:search" content="Grundrissplaner für die Elektroplanung. Man zeichnet Räume, setzt Türen, Durchgänge, Fenster und Einbauten, platziert Steckdosen, Licht, Schalter, Bewegungsmelder, Rollläden mit Rollladenschaltern, Netzwerkdosen, Geräteanschlüsse, Wallboxen und die Verteiler und ordnet alles farbigen Stromkreisen zu. Gestrichelte Linien zeigen, welcher Schalter welches Licht schaltet. Zeichenfläche mit Werkzeugleiste, Eigenschaften, Stromkreisliste und Elementliste. Speichert und lädt JSON, exportiert Bild und CSV. Mehrere Gebäude und Unterverteilungen mit Zuleitung sind möglich. Eine Druckansicht fasst alles für den Elektriker als PDF in A4 zusammen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0c1a2a);--paper:light-dark(#fff,#10233a);--ink:light-dark(#14202e,#e6eef7);--mut:light-dark(#52606f,#a3b4c6);
+--line:light-dark(#d3dbe3,#2b4260);--grid:light-dark(#e6ecf1,#1b334f);--blue:light-dark(#0b4a8f,#08305e);--sel:#ffd500;--mark:light-dark(#0b4a8f,#ffd500);--fill:light-dark(#e9eef3,#1c3654);--bad:light-dark(#b3261e,#ff9d94);
+--zul:light-dark(#c0322b,#f59188);
+padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,"DIN Alternate",Bahnschrift,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,Bahnschrift,sans-serif;font-weight:600;margin:0;line-height:1.1}
+h1{font-size:26px}h2{font-size:21px;margin-bottom:8px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:3px;min-height:40px;padding:6px 12px}
+button:hover{border-color:var(--mark)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+input,textarea,select{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:7px 9px;min-height:40px}
+header{background:var(--blue);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:12px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+header input{background:transparent;border-color:#ffffff66;color:#fff;max-width:240px;flex:1 1 160px}
+header input::placeholder{color:#ffffffb0}
+header .row{margin-left:auto}header button{background:transparent;border-color:#ffffff66}header button:hover{border-color:#fff}
+header :focus-visible{outline-color:var(--sel)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+#tools{display:flex;gap:4px;overflow-x:auto;padding-block:8px;border-bottom:1px solid var(--line)}
+#tools button{flex:none;display:grid;justify-items:center;gap:2px;padding:5px 9px 4px;font-size:14px;border-color:transparent;min-width:66px}
+#tools button:hover{border-color:var(--line)}
+#tools button[aria-pressed=true]{background:var(--sel);color:#14202e}
+@media(min-width:561px){#tools{flex-wrap:wrap}}
+#tools svg{width:28px;height:24px}#tools i{flex:none;width:1px;background:var(--line);margin:4px 6px}
+main{display:grid;gap:20px;padding-block:12px 32px}
+#stage{position:relative;border:1px solid var(--line);background:var(--paper);height:clamp(340px,60vh,780px);overflow:hidden}
+#s{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}#zoom button{min-width:40px;padding:4px 10px}
+#hint{margin:0 0 8px;color:var(--mut);min-height:22px}
+#msg{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px);z-index:2;background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:3px;font-size:15px}#msg:empty{display:none}
+#props form{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+#props label{display:grid;gap:3px;font-size:14px;color:var(--mut)}#props label :is(input,textarea,select){font-size:16px;color:var(--ink)}
+.full{grid-column:1/-1}.chips{border:0;margin:14px 0 0;padding:0}.chips legend{padding:0;font-size:14px;color:var(--mut);margin-bottom:4px}.chips button[aria-pressed=true]{background:var(--sel);color:#14202e;border-color:#14202e;font-weight:600}.chips p{margin:6px 0 0}summary{cursor:pointer;padding:8px 0;color:var(--mut)}#props .row{margin-top:12px}.bad{color:var(--bad)}
+p{margin:0 0 8px;max-width:68ch}.mut{color:var(--mut)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:500;font-size:14px;color:var(--mut);text-align:left}td,th{border-bottom:1px solid var(--line);padding:5px 8px 5px 0;vertical-align:middle}
+#kreise :is(input,select){min-width:52px;padding:4px 7px;min-height:36px}#kreise td:first-child{width:46px}#kreise input[type=color]{width:44px;min-width:44px;padding:3px;cursor:pointer}
+.dot{width:36px;min-height:36px;padding:0;display:grid;place-items:center}.dot::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c)}
+.dot[aria-pressed=true]{background:var(--sel)}
+#offen dl{margin:0}#offen dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 16px;border-bottom:1px solid var(--line);padding:6px 0}#offen dt{font-weight:500}#offen dd{margin:0;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}#info2+p{margin-top:6px}
+:is(#list,#offen) button{border:0;background:none;padding:0;min-height:32px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+html{overflow-anchor:none}#list input{padding:4px 7px;min-height:36px}#list input[data-l=k]{min-width:120px;width:130px}#kreise input[data-f=k]{min-width:120px}#list input[data-l=h]{min-width:68px;width:76px}#list input[data-l=note]{min-width:150px}#list input.leer{border-color:var(--bad)}#list input.leer::placeholder{color:var(--bad);opacity:1}
+.gr th{font-weight:600;font-size:17px;color:var(--ink);padding-top:18px}.gr:first-child th{padding-top:8px}.gr .mut{font-weight:400;font-size:15px;margin-left:6px}
+#summe{grid-column:1/-1}#summe :is(td,th):not(:first-child){text-align:right;padding-left:8px}#summe tfoot td{font-weight:600;border-top:2px solid var(--ink)}
+#list tr.on td{background:var(--fill)}
+.duo{display:grid;gap:28px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 340px}.duo{grid-column:1/-1;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}#stage{height:calc(100vh - 250px);min-height:440px}}
+@media(min-width:1000px){.duo.viele{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#kreise :is(input,select){min-width:64px}#stage{height:clamp(320px,46vh,420px)}#kreise th:nth-child(6),#kreise td:nth-child(6){display:none}header .row{margin-left:0}}
+#druck{padding-block:14px 32px}#druck label{display:block;margin:14px 0;font-size:14px;color:var(--mut)}#druck textarea{font-size:16px;color:var(--ink);margin-top:4px}
+#pdf{background:var(--sel);color:#14202e;border-color:#14202e;font-weight:600}
+#seiten{display:grid;gap:16px}#seiten svg{display:block;width:100%;max-width:1200px;height:auto;border:1px solid var(--line)}
+@page{size:A4 landscape;margin:0}
+@media print{header,#tools,#zoom,#hint,#props,#msg,#druck>.row,#druck>label{display:none!important}#druck{padding:0}#seiten{display:block}#seiten svg{width:297mm;height:209.5mm;max-width:none;border:0;break-after:page}#stage{height:150mm}}
+</style></head><body>
+<header class="band">
+<h1>Grundrissplaner Elektro</h1>
+<input id="name" placeholder="Name des Plans" aria-label="Name des Plans">
+<div class="row" id="kopf">
+<button id="drucken">Druckansicht</button><button id="load">Laden</button><button id="save">Speichern</button><button id="png">Bild</button><button id="csv">Liste (CSV)</button><button id="neu">Neuer Plan</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+</header>
+<nav id="tools" class="band" aria-label="Werkzeuge"></nav>
+<main class="band">
+<section>
+<p id="hint"></p>
+<div id="stage"><svg id="s" role="application" aria-label="Zeichenfläche"></svg>
+<div id="zoom"><button id="undo" aria-label="Rückgängig" title="Rückgängig (Strg+Z)">↶</button><button id="redo" aria-label="Wiederholen" title="Wiederholen (Strg+Y)">↷</button><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="fit" title="Ganzen Plan zeigen">Alles</button></div></div>
+<div id="fallback" hidden><p style="margin-top:12px">Der Download ist hier nicht möglich. Kopiere den Text und speichere ihn als Datei mit der Endung .json.</p><textarea id="out" rows="6" readonly aria-label="Plandaten als JSON"></textarea></div>
+</section>
+<section id="props" aria-label="Eigenschaften"></section>
+<div class="duo">
+<section><h2><label for="info2">Angaben für den Elektriker</label></h2><textarea id="info2" rows="5" placeholder="z. B. Adresse, Etage, Telefon, alter Standort des Sicherungskastens"></textarea><p class="mut">Erscheint in der Druckansicht auf Blatt 1.</p></section>
+<section><h2>Noch zu klären</h2><div id="offen"></div></section>
+</div>
+<div class="duo" id="duo">
+<section><h2>Stromkreise</h2><p><button id="mix">Farben neu mischen</button></p><div class="tbl"><table id="kreise"><thead><tr><th>Zeigen</th><th>Farbe</th><th>Kreis</th><th id="thk">Verteiler</th><th>Sicherung</th><th>FI</th><th>Punkte</th></tr></thead><tbody></tbody></table></div></section>
+<section><h2>Elemente</h2><p id="sum" class="mut"></p><div class="tbl"><table id="list"><thead><tr><th>Nr.</th><th>Element</th><th>Kreis</th><th>Höhe cm</th><th>Notiz</th></tr></thead><tbody></tbody></table></div></section>
+</div>
+<section id="summe" aria-label="Summen"></section>
+</main>
+<section id="druck" class="band" hidden>
+<div class="row"><button id="zu">Zurück zum Plan</button><button id="pdf">Als PDF speichern</button><button id="papier">Drucken</button></div>
+<label>Angaben für den Elektriker, erscheinen auf Blatt 1<textarea id="info" rows="3" placeholder="z. B. Adresse, Etage, Telefon, alter Standort des Sicherungskastens"></textarea></label>
+<div id="seiten"></div>
+</section>
+<div id="msg" role="status"></div>
+<datalist id="gl"></datalist><datalist id="kl"></datalist>
+<script>
+{
+/* ---------- Grundlagen: 80 Einheiten = 1 m ---------- */
+const M=80,CM=.8,STEP=4,MIN=20,$=i=>document.getElementById(i),s=$("s");
+const DIR=[[0,1],[-1,0],[0,-1],[1,0]]; // r: Richtung in den Raum (unten, links, oben, rechts)
+const TYP={
+ raum:{n:"Raum",art:"flaeche"},fest:{n:"Einbau",art:"flaeche"},
+ tuer:{n:"Tür",art:"wand",b:90},durchgang:{n:"Durchgang",art:"wand",b:100},fenster:{n:"Fenster",art:"wand",b:120},
+ steck:{n:"Steckdose",art:"punkt",p:"S",h:30},licht:{n:"Licht",art:"punkt",p:"L",h:250},schalter:{n:"Schalter",art:"punkt",p:"W",h:105},melder:{n:"Bewegungsmelder",art:"punkt",p:"BM",h:220},
+ rollo:{n:"Rollladen",art:"punkt",p:"R",h:220},rschalter:{n:"Rollladenschalter",art:"punkt",p:"RS",h:105},
+ lan:{n:"Netzwerk",art:"punkt",p:"N",h:30},geraet:{n:"Gerät",art:"punkt",p:"G",h:30},wallbox:{n:"Wallbox",art:"punkt",p:"WB",h:120},kasten:{n:"Verteiler",art:"punkt",p:"V",h:110}};
+const art=p=>TYP[p.t].art,punkt=p=>art(p)==="punkt",flaeche=p=>art(p)==="flaeche";
+const anWand=p=>art(p)==="wand"||punkt(p)&&p.t!=="licht",mitKreis=p=>punkt(p)&&p.t!=="kasten"&&p.t!=="lan";
+// Welcher Schaltertyp was schalten darf
+const ZIELE={schalter:["licht","steck","geraet"],melder:["licht"],rschalter:["rollo"]},schaltbar=(w,p)=>ZIELE[w.t].includes(p.t),schalterTyp=p=>Object.keys(ZIELE).find(t=>ZIELE[t].includes(p.t));
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const zahl=v=>String(Math.round(v*100)/100).replace(".",",");
+const nat=(a,b)=>a.localeCompare(b,"de",{numeric:true});
+
+/* ---------- Plandaten ---------- */
+let doc={name:"",info:"",items:[],kreise:[]},sel=null,tool="auswahl",hl=null,view={x:0,y:0,w:900},undo=[],redo=[],lastKey=null,drag=null,ghost=null,dl=null;
+const letzte={k:"F1"};
+const get=id=>doc.items.find(p=>p.id===id);
+// Punkte und Notizen nach Raum, Räume nach Gebäude geordnet, Punkte ohne Raum am Schluss
+function gruppen(L){
+ const G=gebaeude(),viele=G.length>1,T=Object.keys(TYP),R=[...raeume().sort((a,b)=>G.indexOf(a.g)-G.indexOf(b.g)),null];
+ return R.map(q=>({q,name:q?(viele?(q.g||"Ohne Gebäude")+": ":"")+(q.n||"Raum"):"Ohne Raum",L:L.filter(p=>((p.t==="raum"?p:raumVon(p))||null)===q).sort((a,b)=>punkt(b)-punkt(a)||T.indexOf(a.t)-T.indexOf(b.t)||(a.no||0)-(b.no||0))})).filter(g=>g.L.length);
+}
+// Stromkreise nach Verteiler geordnet. Bei nur einem Verteiler eine Gruppe ohne Namen.
+function kreisGruppen(){
+ const S=[...doc.kreise].sort((a,b)=>nat(a.k,b.k)),K=kaesten();if(K.length<2)return S.length?[{name:"",ort:"",L:S}]:[];
+ return[...K.map(o=>({name:kname(o),ort:[gebVon(o),raumVon(o)?.n].filter(Boolean).join(", "),L:S.filter(c=>c.v===o.id)})),{name:"Ohne Verteiler",ort:"",L:S.filter(c=>!get(c.v))}].filter(g=>g.L.length);
+}
+// Was vor der Ausführung noch zu klären ist (Seite und Druck). pts: betroffene Punkte, text: Rest
+function offenePunkte(){
+ const P=doc.items.filter(punkt),T=Object.keys(TYP),O=[],KA=kaesten(),W=p=>schalterVon(p.id),kreise=f=>doc.kreise.filter(f).map(c=>c.k).sort(nat).join(", ");
+ const neu=(t,pts,text="")=>{if(pts.length||text)O.push({t,pts:pts.sort((a,b)=>T.indexOf(a.t)-T.indexOf(b.t)||a.no-b.no),text})};
+ neu("Ohne Stromkreis",P.filter(p=>mitKreis(p)&&!p.k));
+ neu("Licht ohne Schalter oder Bewegungsmelder",P.filter(p=>p.t==="licht"&&!geschaltet(p)));
+ neu("Rollladen ohne Schalter",P.filter(p=>p.t==="rollo"&&!W(p).length));
+ neu("Schalter oder Bewegungsmelder ohne Zuordnung",P.filter(p=>p.s&&!p.s.length));
+ const gem=P.filter(p=>p.t==="rollo"&&(W(p).length>1||W(p).some(w=>w.s.length>1)));if(gem.length)neu("Rollläden gemeinsam geschaltet",gem,"Trennrelais oder Aktoren nötig?");
+ neu("Sicherung oder FI offen",[],kreise(c=>!c.a||!c.fi));
+ const WB=P.filter(p=>p.t==="wallbox");if(WB.length)neu("Wallbox",WB,"Anmeldung beim Netzbetreiber, Leitung, FI-Typ, Lastmanagement, Netzwerk");
+ neu("Wallbox ohne eigenen Stromkreis",WB.filter(p=>p.k&&P.some(q=>q!==p&&q.k===p.k)));
+ if(KA.length>1){
+  neu("Stromkreis ohne Verteiler",[],kreise(c=>!c.v));
+  neu("Sicherung der Zuleitung offen",[],KA.filter(p=>p.von&&!p.zs).map(kname).join(", "));
+  if(KA.some(p=>p.von&&gebVon(p)!==gebVon(get(p.von))))neu("Verbindung der Gebäude",[],"Leitungstyp und Querschnitt, Erdung und Potentialausgleich, Überspannungsschutz, Verlegetiefe, Leerrohr und Netzwerk");
+ }
+ if(!KA.length)neu("Verteiler",[],"Standort nicht eingezeichnet");
+ return O;
+}
+// Stückzahlen je Raum und Typ. Mehrfachsteckdosen zählen mit ihrer Anzahl.
+function summen(){
+ const P=doc.items.filter(punkt),T=Object.keys(TYP).filter(t=>P.some(p=>p.t===t)),z=L=>T.map(t=>L.reduce((n,p)=>n+(p.t===t?p.z:0),0));
+ return{T,zeilen:gruppen(P).map(g=>[g.name,...z(g.L)]),total:["Gesamt",...z(P)]};
+}
+const kaesten=()=>doc.items.filter(p=>p.t==="kasten").sort((a,b)=>a.no-b.no);
+const kname=p=>p?p.n||label(p):"offen";
+const gebaeude=()=>[...new Set(doc.items.filter(p=>p.t==="raum").map(p=>p.g))].sort((a,b)=>!a-!b||nat(a,b));
+const gebVon=p=>(p.t==="raum"?p:raumVon(p))?.g||"";
+// Hängt der Verteiler a (auch über andere) an b?
+const haengtAn=(a,b)=>{for(let k=a,i=0;k&&i<99;k=get(k.von),i++)if(k.id===b.id)return true;return false};
+const schalterVon=id=>doc.items.filter(p=>p.s?.includes(id));
+const neueId=()=>doc.items.reduce((m,p)=>Math.max(m,p.id),0)+1;
+const neueNr=t=>doc.items.reduce((m,p)=>p.t===t?Math.max(m,p.no):m,0)+1;
+const bezug=p=>{const L=p.s?p.s.map(get).filter(Boolean):schalterVon(p.id);return[p.bm?"Bewegungsmelder eingebaut":"",L.length?(p.s?"schaltet ":"geschaltet von ")+L.map(label).sort(nat).join(", "):""].filter(Boolean).join(", ")};
+// Wird das Licht oder der Rollladen überhaupt geschaltet? p.bm: Bewegungsmelder im Licht eingebaut
+const geschaltet=p=>!!p.bm||schalterVon(p.id).length>0;
+function schaltart(p){
+ if(p.t==="rollo")return"Rollladensteuerung";const W=schalterVon(p.id),n=W.filter(w=>w.t==="schalter").length,m=p.bm||W.some(w=>w.t==="melder");
+ return[m?"Bewegungsmelder":"",n===1?(m?"Schalter":"Ausschaltung"):n===2?"Wechselschaltung":n>2?"Kreuzschaltung":""].filter(Boolean).join(" und ");
+}
+const label=p=>punkt(p)?TYP[p.t].p+p.no:p.n||TYP[p.t].n;
+
+// Prüft und vereinheitlicht Daten aus Datei oder Browser. Liest Version 1 (nur Liste) und 2.
+function lesen(raw){
+ const src=Array.isArray(raw)?{items:raw}:raw,nr={},z=v=>{v=typeof v==="string"&&v.trim()?+v:v;if(!Number.isFinite(v))throw Error("Zahl fehlt");return v},pos=v=>{if(!(z(v)>0))throw Error("Maß ungültig");return z(v)},txt=v=>v==null?"":String(v);
+ const items=src.items.map((p,i)=>{
+  if(!Object.hasOwn(TYP,p.t))throw Error("Unbekanntes Element");
+  const q={id:i+1,t:p.t,x:z(p.x),y:z(p.y),note:txt(p.note)};
+  if(flaeche(q))return{...q,w:pos(p.w),h:pos(p.h),n:txt(p.n),...(q.t==="raum"?{g:txt(p.g)}:{})};
+  q.r=((Math.round(z(p.r??0))%4)+4)%4;
+  if(!punkt(q))return{...q,b:pos(p.b),f:!!p.f};
+  let no=Number.isInteger(p.no)&&p.no>0?p.no:0;const used=nr[q.t]??=new Set();
+  if(!no||used.has(no)){no=1;while(used.has(no)||src.items.some(o=>o.t===p.t&&o!==p&&o.no===no))no++}
+  used.add(no);
+  return{...q,no,k:mitKreis(q)?txt(p.k):"",h:p.h===""||p.h==null?TYP[p.t].h:z(p.h),z:Math.min(9,Math.max(1,Math.round(z(p.z??1)))),n:txt(p.n),...(q.t==="wallbox"?{kw:pos(p.kw??11)}:{}),...(q.t==="licht"&&p.bm?{bm:true}:{})}});
+ // Schalter-Zuordnung auf die neu vergebenen IDs umschreiben
+ const ids=new Map(src.items.map((p,i)=>[p.id,items[i]]).filter(([id])=>id!=null));
+ items.forEach((q,i)=>{if(ZIELE[q.t]){const s=src.items[i].s;q.s=[...new Set((Array.isArray(s)?s:[]).map(id=>ids.get(id)).filter(o=>o&&schaltbar(q,o)).map(o=>o.id))]}});
+ // Kästen: Speisung umschreiben, Ringe auftrennen
+ items.forEach((q,i)=>{if(q.t!=="kasten")return;const p=src.items[i],v=p.von==null?null:ids.get(p.von);
+  Object.assign(q,{von:v?.t==="kasten"&&v!==q?v.id:null,len:p.len==null||p.len===""?null:Math.max(0,z(p.len)),weg:txt(p.weg),zs:txt(p.zs),pts:(Array.isArray(p.pts)?p.pts:[]).map(([x,y])=>[z(x),z(y)])})});
+ for(const q of items)if(q.von){const weg=new Set([q.id]);for(let k=q;k.von;k=items[k.von-1]){if(weg.has(k.von)){k.von=null;break}weg.add(k.von)}}
+ const kreise=[];
+ for(const c of Array.isArray(src.kreise)?src.kreise:[])if(c&&txt(c.k)&&!kreise.some(o=>o.k===txt(c.k)))kreise.push({k:txt(c.k),...(c.zweck?{zweck:txt(c.zweck)}:{}),a:txt(c.a),fi:txt(c.fi),v:c.v!=null&&ids.get(c.v)?.t==="kasten"?ids.get(c.v).id:null,farbe:/^#[0-9a-f]{6}$/i.test(c.farbe)?c.farbe.toLowerCase():""});
+ return{name:txt(src.name),info:txt(src.info),items,kreise};
+}
+function kreiseAbgleichen(){
+ for(const p of doc.items)if(p.s)p.s=p.s.filter(get);
+ const K=kaesten();for(const p of K)if(p.von&&!get(p.von)){p.von=null;p.pts=[]}
+ for(const p of doc.items)if(p.k&&!doc.kreise.some(c=>c.k===p.k)){const n=K.filter(o=>gebVon(o)===gebVon(p));doc.kreise.push({k:p.k,a:"",fi:"",v:n.length===1?n[0].id:null})}
+ for(const c of doc.kreise)if(!c.farbe)c.farbe=neueFarbe();
+ for(const c of doc.kreise){if(c.v&&!get(c.v))c.v=null;if(!c.v&&K.length===1)c.v=K[0].id}
+ doc.kreise=doc.kreise.filter(c=>c.a||c.fi||doc.items.some(p=>p.k===c.k));
+ if(hl&&!doc.kreise.some(c=>c.k===hl))hl=null;
+}
+function sichern(){try{localStorage.setItem("plan-v2",JSON.stringify({version:2,...doc}))}catch(e){melde("Der Browser speichert hier nichts. Sichere den Plan mit „Speichern“.")}}
+// Jede Änderung läuft hier durch. Gleicher key hintereinander = ein Rückgängig-Schritt (Tippen).
+function aendern(f,key=null){
+ if(!key||key!==lastKey){undo.push(JSON.stringify(doc));if(undo.length>200)undo.shift()}
+ lastKey=key;redo=[];f();kreiseAbgleichen();sichern();zeichnen();
+}
+function zurueck(von,nach){if(!von.length)return;nach.push(JSON.stringify(doc));doc=JSON.parse(von.pop());lastKey=null;if(!get(sel))sel=null;kreiseAbgleichen();sichern();alles()}
+
+/* ---------- Geometrie ---------- */
+const snap=v=>Math.round(v/STEP)*STEP;
+const drin=(q,x,y)=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h;
+const raeume=()=>doc.items.filter(p=>p.t==="raum");
+function raumVon(p){
+ if(flaeche(p))return p.t==="raum"?null:raeume().find(q=>drin(q,p.x+p.w/2,p.y+p.h/2));
+ const d=p.t==="licht"?[0,0]:DIR[p.r];
+ return raeume().find(q=>drin(q,p.x+d[0]*6,p.y+d[1]*6))||raeume().find(q=>drin(q,p.x,p.y));
+}
+// Nächste Wand zu (x,y). r zeigt auf die Seite, auf der der Zeiger steht.
+function wand(x,y,tol){
+ let best=null;
+ for(const q of raeume())for(const [ax,c] of [["x",q.x],["x",q.x+q.w],["y",q.y],["y",q.y+q.h]]){
+  const senk=ax==="x",d=Math.abs((senk?x:y)-c),l=senk?y:x,a=senk?q.y:q.x,e=a+(senk?q.h:q.w);
+  if(d<=tol&&l>=a-4&&l<=e+4&&(!best||d<best.d))best={d,senk,x:senk?c:snap(x),y:senk?snap(y):c,r:senk?(x>=c?3:1):(y>=c?0:2)};
+ }
+ return best;
+}
+const linien=(ax,ohne)=>raeume().filter(q=>!ohne.includes(q.id)).flatMap(q=>ax==="x"?[q.x,q.x+q.w]:[q.y,q.y+q.h]);
+function fang(v,ls){const n=ls.reduce((b,l)=>Math.abs(l-v)<Math.abs(b-v)?l:b,Infinity);return Math.abs(n-v)<=8?n:snap(v)}
+// Verschiebt eine Seite (l r o u). Deckungsgleiche Wände der Nachbarräume und alles auf der Wand gehen mit.
+function seite(id,k,delta){
+ const q=get(id),x=k==="l"||k==="r",c=k==="l"?q.x:k==="r"?q.x+q.w:k==="o"?q.y:q.y+q.h,P=x?"x":"y",L=x?"w":"h",A=x?"y":"x",B=x?"h":"w";
+ const mit=[[q,k==="l"||k==="o"]];
+ if(q.t==="raum")for(const o of raeume())if(o!==q&&o[A]<q[A]+q[B]&&o[A]+o[B]>q[A]){if(Math.abs(o[P]-c)<1)mit.push([o,true]);else if(Math.abs(o[P]+o[L]-c)<1)mit.push([o,false])}
+ for(const [o,anfang] of mit)delta=anfang?Math.min(delta,o[L]-MIN):Math.max(delta,MIN-o[L]);
+ const drauf=q.t==="raum"?doc.items.filter(p=>anWand(p)&&(p.r%2===1)===x&&Math.abs(p[P]-c)<2&&mit.some(([o])=>p[A]>=o[A]&&p[A]<=o[A]+o[B])):[];
+ for(const [o,anfang] of mit){if(anfang){o[P]+=delta;o[L]-=delta}else o[L]+=delta}
+ for(const p of drauf)p[P]+=delta;
+}
+function schieben(id,dx,dy){
+ const q=get(id),mit=[q];
+ if(q.t==="raum")for(const p of doc.items){if(p===q||p.t==="raum")continue;
+  if(art(p)==="wand"?drin(q,p.x,p.y)&&raeume().filter(o=>drin(o,p.x,p.y)).length===1||raumVon(p)===q:raumVon(p)===q)mit.push(p)}
+ for(const p of mit){p.x+=dx;p.y+=dy}
+}
+function treffer(x,y){
+ const px=view.w/s.clientWidth,t=Math.max(8,12*px),L=[...doc.items].reverse();
+ let p=L.find(p=>punkt(p)&&Math.hypot(p.x+(p.t==="licht"?0:DIR[p.r][0]*9)-x,p.y+(p.t==="licht"?0:DIR[p.r][1]*9)-y)<Math.max(15,18*px));
+ if(p)return{p};
+ p=L.find(p=>{if(art(p)!=="wand")return false;const dx=x-p.x,dy=y-p.y,[u,v]=[[dx,dy],[dy,-dx],[-dx,-dy],[-dy,dx]][p.r];
+  return Math.abs(u)<=p.b/2+4&&v>=-t&&v<=(p.t==="tuer"?p.b:t)});
+ if(p)return{p};
+ const kante=q=>{const iy=y>q.y-t&&y<q.y+q.h+t,ix=x>q.x-t&&x<q.x+q.w+t;return iy&&Math.abs(x-q.x)<t?"l":iy&&Math.abs(x-q.x-q.w)<t?"r":ix&&Math.abs(y-q.y)<t?"o":ix&&Math.abs(y-q.y-q.h)<t?"u":null};
+ const q=get(sel);if(q&&flaeche(q)){const k=kante(q);if(k)return{p:q,k}}
+ p=L.find(p=>p.t==="fest"&&drin(p,x,y));if(p)return{p};
+ for(const r of L)if(r.t==="raum"){const k=kante(r);if(k)return{p:r,k}}
+ p=L.find(p=>p.t==="raum"&&drin(p,x,y));return p?{p}:null;
+}
+
+/* ---------- Zeichnen ---------- */
+const farbe=k=>{const i=doc.kreise.findIndex(c=>c.k===k);return i<0?"var(--ink)":`var(--k${i})`};
+// Farben der Stromkreise als --k0, --k1 …, im dunklen Schema aufgehellt
+const farbenSetzen=()=>doc.kreise.forEach((c,i)=>document.documentElement.style.setProperty("--k"+i,`light-dark(${c.farbe},color-mix(in oklab,${c.farbe} 55%,white))`));
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+// Zufällige, auf Weiß lesbare Farbe mit möglichst viel Abstand zu den vergebenen
+function neueFarbe(){
+ const da=["#14202e",...doc.kreise.map(c=>c.farbe).filter(Boolean)].map(rgb);let best,weit=-1;
+ for(let n=0;n<60;n++){
+  const H=Math.random()*360,S=.55+Math.random()*.45;let L=.3+Math.random()*.25,c;
+  do{const a=S*Math.min(L,1-L);c=[0,8,4].map(k=>{const q=(k+H/30)%12;return Math.round(255*(L-a*Math.max(-1,Math.min(q-3,9-q,1))))});L-=.02}
+  while(1.05/(.05+c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0))<4.5);
+  const d=Math.min(...da.map(o=>Math.hypot((o[0]-c[0])*.9,(o[1]-c[1])*1.3,(o[2]-c[2])*.8)));if(d>weit){weit=d;best=c}
+ }
+ return"#"+best.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+// Symbole angelehnt an DIN EN 60617: Ursprung an der Wand, Raum liegt in +y
+const SYM={
+ steck:c=>`<path d="M0 0V6M-10 6H10M-9 16A9 10 0 0 1 9 16" fill="none" stroke="${c}" stroke-width="2.2"/>`,
+ licht:(c,p)=>(p?.bm?`<path d="M8-13A15 15 0 0 1 13-8M11-18A21 21 0 0 1 18-11" fill="none" stroke="${c}" stroke-width="2.2"/>`:"")+`<circle r="10" fill="var(--paper)" stroke="${c}" stroke-width="2.2"/><path d="M-7-7L7 7M7-7L-7 7" stroke="${c}" stroke-width="2.2"/>`,
+ schalter:c=>`<path d="M0 5L9 21L14 18" fill="none" stroke="${c}" stroke-width="2.2"/><circle cy="5" r="4" fill="${c}"/>`,
+ melder:c=>`<path d="M0 0V4M-8 4H8V13H-8ZM-6 17A9 7 0 0 0 6 17M-10 20A15 11 0 0 0 10 20" fill="none" stroke="${c}" stroke-width="2.2"/><circle cy="8.500" r="1.800" fill="${c}"/>`,
+ rollo:c=>`<path d="M0 0V4M-13 4H13V18H-13ZM-13 8.700H13M-13 13.300H13" fill="none" stroke="${c}" stroke-width="2.2"/>`,
+ rschalter:c=>`<path d="M0 0V4M-7 4H7V22H-7Z" fill="none" stroke="${c}" stroke-width="2.2"/><path d="M-4 11.500L0 6.500L4 11.500ZM-4 14.500L0 19.500L4 14.500Z" fill="${c}"/>`,
+ lan:c=>`<path d="M0 0V5M-9 5H9V17H-9ZM-4 17V11H4V17" fill="none" stroke="${c}" stroke-width="2.2"/>`,
+ geraet:c=>`<path d="M0 0V4M-9 4H9V20H-9Z" fill="var(--paper)" stroke="${c}" stroke-width="2.2"/><path d="M1.500 6L-4 13H3L-1 18.500" fill="none" stroke="${c}" stroke-width="1.800"/>`,
+ wallbox:c=>`<path d="M0 0V4M-9 4H7V20H-9ZM7 9C16 9 15 23 5 23H-1V20" fill="var(--paper)" stroke="${c}" stroke-width="2.2"/><circle cx="-1" cy="12" r="4.500" fill="none" stroke="${c}" stroke-width="1.800"/><circle cx="-1" cy="12" r="1.500" fill="${c}"/>`,
+ kasten:c=>`<path d="M-20 0H20V15H-20Z" fill="var(--paper)" stroke="${c}" stroke-width="2.2"/><path d="M-20 0H20L-20 15Z" fill="${c}"/>`};
+// Zuleitung: Punkte vom speisenden Verteiler über die gezeichneten Ecken
+function leitung(p){const v=get(p.von);if(!v)return null;const m=o=>[o.x+DIR[o.r][0]*7,o.y+DIR[o.r][1]*7];return[m(v),...p.pts,m(p)]}
+const strecke=L=>L.slice(1).reduce((n,b,i)=>n+Math.hypot(b[0]-L[i][0],b[1]-L[i][1]),0)/M;
+const laenge=p=>p.len!=null?zahl(p.len)+" m":"ca. "+zahl(Math.round(strecke(leitung(p))*2)/2)+" m";
+function mittelpunkt(L){let r=strecke(L)*M/2;for(let i=1;i<L.length;i++){const[a,b]=[L[i-1],L[i]],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(r<=d&&d)return[a[0]+(b[0]-a[0])*r/d,a[1]+(b[1]-a[1])*r/d];r-=d}return L[0]}
+const text=(x,y,t,a="")=>`<text x="${x}" y="${y}" paint-order="stroke" stroke="var(--paper)" stroke-width="4" stroke-linejoin="round" ${a}>${esc(t)}</text>`;
+// ohne = true: ohne Gebäudenamen und Leitungslängen, für Ausschnitte im Druck
+function bild(ohne,u){
+ const s=u?Math.min(2.2,Math.max(1,2.8*u/12)):1;let o="";const G=(p,h,a="")=>{o+=`<g ${a} ${hl&&!(punkt(p)&&p.k===hl)&&!flaeche(p)&&art(p)!=="wand"?'opacity=".18"':""}>${h}</g>`};
+ for(const p of doc.items)if(p.t==="raum")G(p,`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="none" stroke="var(--ink)" stroke-width="7"/>`);
+ for(const p of doc.items)if(p.t==="fest")G(p,`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="var(--fill)" stroke="var(--mut)" stroke-width="1.5"/>`+text(p.x+p.w/2,p.y+p.h/2+5,p.n,'text-anchor="middle" font-size="13" fill="var(--ink)"'));
+ for(const p of doc.items)if(p.t==="raum")o+=text(p.x+p.w/2,p.y+p.h/2-4*s,p.n,`text-anchor="middle" font-size="${17*s}" font-weight="600" fill="var(--ink)"`)+text(p.x+p.w/2,p.y+p.h/2+14*s,`${zahl(p.w/M)} × ${zahl(p.h/M)} m`,`text-anchor="middle" font-size="${13*s}" fill="var(--mut)"`);
+ for(const p of doc.items)if(art(p)==="wand"){const a=p.b/2;
+  G(p,`<path d="M${-a} 0H${a}" stroke="var(--paper)" stroke-width="8"/><path d="M${-a} -4V4M${a} -4V4" stroke="var(--ink)" stroke-width="2"/>`+(p.t==="tuer"?`<path d="M${-a} 0V${p.b}A${p.b} ${p.b} 0 0 0 ${a} 0" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`:p.t==="durchgang"?`<path d="M${-a} -3.500H${a}M${-a} 3.500H${a}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="5 4"/>`:`<path d="M${-a} -3.500H${a}M${-a} 0H${a}M${-a} 3.500H${a}" stroke="var(--ink)" stroke-width="1.200"/>`),`transform="translate(${p.x} ${p.y}) rotate(${p.r*90})${p.f?" scale(-1 1)":""}"`)}
+ for(const p of kaesten()){const L=leitung(p);if(!L)continue;const[x,y]=mittelpunkt(L);
+  o+=`<path d="M${L.map(a=>a.join(" ")).join("L")}" fill="none" stroke="var(--ink)" stroke-width="${p.id===sel?5:3.5}" stroke-linejoin="round" stroke-dasharray="18 5"/>`+(ohne?"":text(x,y+19,`${kname(get(p.von))} – ${kname(p)}, ${laenge(p)}`,'text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)"'))}
+ if(!ohne)for(const g of gebaeude())if(g){const R=raeume().filter(q=>q.g===g),x=Math.min(...R.map(q=>q.x)),e=Math.max(...R.map(q=>q.x+q.w)),y=Math.min(...R.map(q=>q.y));o+=text((x+e)/2,y-22,g,'text-anchor="middle" font-size="24" font-weight="600" fill="var(--ink)"')}
+ for(const p of doc.items)for(const id of p.s||[]){const q=get(id);if(!q)continue;
+  const m=(o,n)=>o.t==="licht"?[o.x,o.y]:[o.x+DIR[o.r][0]*n,o.y+DIR[o.r][1]*n],[a,b]=m(p,12),[c,d]=m(q,12),an=p.id===sel||q.id===sel;
+  o+=`<path d="M${a} ${b}Q${(a+c)/2-(d-b)*.15} ${(b+d)/2+(c-a)*.15} ${c} ${d}" fill="none" stroke="${farbe(q.k||p.k)}" stroke-width="${an?3:1.6}" stroke-dasharray="6 5" ${hl&&q.k!==hl&&p.k!==hl?'opacity=".18"':""}/>`}
+ // Punkte. Im Druck (u) mindestens 2,8 mm Schrift, Beschriftungen weichen einander mit Hinweislinie aus
+ const mitte=p=>p.t==="licht"?[p.x,p.y]:[p.x+DIR[p.r][0]*12*s,p.y+DIR[p.r][1]*12*s],belegt=[];
+ if(u){for(const p of doc.items)if(p.t==="raum"){const w=Math.max(breite(p.n,17,1),70)*s/2;belegt.push([p.x+p.w/2-w,p.y+p.h/2-20*s,p.x+p.w/2+w,p.y+p.h/2+18*s])}else if(punkt(p)){const[x,y]=mitte(p),r=11*s;belegt.push([x-r,y-r,x+r,y+r,p.id])}}
+ const unten=o;let linien="";o="";
+ for(const p of doc.items)if(punkt(p)){const c=farbe(p.k),d=p.t==="licht"?[0,1]:DIR[p.r],an=d[0]?(d[0]>0?"start":"end"):"middle",z1=label(p)+(p.t==="steck"&&p.z>1?` ${p.z}×`:""),z2=p.t==="kasten"?p.n:p.k;
+  let x=p.x+d[0]*27*s,y=p.y+(d[0]?-1:d[1]>0?(p.t==="licht"?25:36):-38)*s,linie="";
+  if(u){const b=Math.max(breite(z1,13*s,1),breite(z2,12*s,1))+4,box=(x,y)=>{const l=an==="middle"?x-b/2:an==="start"?x-2:x-b+2;return[l,y-12*s,l+b,y+(z2?17:4)*s]},frei=B=>belegt.every(o=>o[4]===p.id||B[2]<=o[0]||B[0]>=o[2]||B[3]<=o[1]||B[1]>=o[3]);
+   for(let n=0;n<150;n++){const X=x+d[0]*n*5*s,Y=y+d[1]*n*5*s;if(!frei(box(X,Y)))continue;
+    if(n){const[a,e]=mitte(p);linie=`<path d="M${a+d[0]*10*s} ${e+d[1]*10*s}L${d[0]?X-d[0]*3:X} ${d[0]?Y+2*s:d[1]>0?Y-12*s:Y+17*s}" stroke="${c}" stroke-width="${.8*s}"/>`}x=X;y=Y;break}
+   belegt.push(box(x,y))}
+  linien+=linie;G(p,`<g transform="translate(${p.x} ${p.y})${p.t==="licht"?"":` rotate(${p.r*90})`}${s>1?` scale(${s})`:""}">${SYM[p.t](c,p)}</g>`+text(x,y,z1,`text-anchor="${an}" font-size="${13*s}" font-weight="600" fill="var(--ink)"`)+text(x,y+13*s,z2,`text-anchor="${an}" font-size="${12*s}" font-weight="600" fill="${c}"`))}
+ o=unten+linien+o;
+ for(const p of doc.items)if(p.note){const x=flaeche(p)?p.x+p.w-12:p.x-(p.t==="licht"?14:13),y=flaeche(p)?p.y+14:p.y-(p.t==="licht"?12:0);o+=`<circle cx="${x}" cy="${y}" r="5" fill="var(--sel)" stroke="#14202e"/>`}
+ return o;
+}
+// Griffe der Zuleitung: Ecken und je Abschnitt ein Punkt für eine neue Ecke
+const griffe=L=>[...L.slice(1,-1).map((a,i)=>({x:a[0],y:a[1],i})),...L.slice(1).map((b,i)=>({x:(b[0]+L[i][0])/2,y:(b[1]+L[i][1])/2,i,neu:true}))];
+function auswahlRahmen(){
+ const p=get(sel);if(!p)return"";const a='fill="none" stroke="var(--mark)" stroke-width="2.5" stroke-dasharray="7 4"';
+ if(flaeche(p))return`<rect x="${p.x-7}" y="${p.y-7}" width="${p.w+14}" height="${p.h+14}" ${a}/>`+[[p.x,p.y+p.h/2],[p.x+p.w,p.y+p.h/2],[p.x+p.w/2,p.y],[p.x+p.w/2,p.y+p.h]].map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="var(--sel)" stroke="#14202e"/>`).join("");
+ if(art(p)==="wand")return`<rect x="${-p.b/2-6}" y="-10" width="${p.b+12}" height="${p.t==="tuer"?p.b+16:20}" transform="translate(${p.x} ${p.y}) rotate(${p.r*90})" ${a}/>`;
+ const d=p.t==="licht"?[0,0]:DIR[p.r],L=p.t==="kasten"&&leitung(p);
+ return(L?griffe(L).map(g=>`<circle cx="${g.x}" cy="${g.y}" r="${g.neu?5:8}" fill="${g.neu?"var(--paper)":"var(--sel)"}" stroke="var(--mark)" stroke-width="2"/>`).join(""):"")+`<circle cx="${p.x+d[0]*9}" cy="${p.y+d[1]*9}" r="${p.t==="kasten"?26:19}" ${a}/>`;
+}
+function flaecheZeichnen(){
+ farbenSetzen();
+ const h=view.w*(s.clientHeight||1)/(s.clientWidth||1);s.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${h}`);
+ s.innerHTML=`<defs><pattern id="g" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M40 0V80M0 40H80" stroke="var(--grid)"/><path d="M80 0H0V80" fill="none" stroke="var(--line)"/></pattern></defs><rect x="${view.x}" y="${view.y}" width="${view.w}" height="${h}" fill="url(#g)"/>${bild()}${auswahlRahmen()}`+(ghost?`<rect x="${ghost.x}" y="${ghost.y}" width="${ghost.w}" height="${ghost.h}" fill="none" stroke="var(--mark)" stroke-width="3" stroke-dasharray="7 4"/>`+text(ghost.x+ghost.w/2,ghost.y+ghost.h/2,`${zahl(ghost.w/M)} × ${zahl(ghost.h/M)} m`,'text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)"'):"");
+}
+function zeichnen(){
+ flaecheZeichnen();
+ $("mix").hidden=!doc.kreise.length;
+ $("undo").disabled=!undo.length;$("redo").disabled=!redo.length;
+ $("gl").innerHTML=gebaeude().filter(Boolean).map(g=>`<option value="${esc(g)}">`).join("");
+ $("kl").innerHTML=doc.kreise.map(c=>`<option value="${esc(c.k)}">`).join("");
+ const P=doc.items.filter(p=>punkt(p)||p.note),tippt=t=>$(t).contains(document.activeElement)&&document.activeElement.tagName==="INPUT";
+ const OF=doc.items.some(punkt)?offenePunkte():null;
+ $("offen").innerHTML=!OF?'<p class="mut">Sobald Punkte im Plan sind, steht hier, was noch fehlt.</p>':!OF.length?'<p class="mut">Alles geklärt.</p>':`<dl>${OF.map(o=>`<div><dt>${esc(o.t)}</dt><dd>${o.pts.map(p=>`<button data-sel="${p.id}">${esc(label(p))}</button>`).join(" ")}${o.text?`<span>${esc(o.text)}</span>`:""}</dd></div>`).join("")}</dl>`;
+ const GR=gruppen(P),SU=summen(),zelle=r=>r.map((v,i)=>`<td>${i&&!v?"–":esc(v)}</td>`).join("");
+ $("summe").innerHTML=SU.T.length?`<h2>Summe je Raum und Typ</h2><div class="tbl"><table><thead><tr><th>Raum</th>${SU.T.map(t=>`<th>${TYP[t].n}</th>`).join("")}</tr></thead><tbody>${SU.zeilen.map(r=>`<tr>${zelle(r)}</tr>`).join("")}</tbody><tfoot><tr>${zelle(SU.total)}</tr></tfoot></table></div>`:"";
+ const E=(p,k,v,a,l)=>`<input data-id="${p.id}" data-l="${k}" value="${esc(v)}" ${a} aria-label="${l} ${esc(label(p))}">`;
+ if(tippt("list"))for(const r of $("list").tBodies[0].rows)r.classList.toggle("on",+r.dataset.id===sel);
+ else $("list").tBodies[0].innerHTML=GR.map(g=>`<tr class="gr"><th colspan="5" scope="colgroup">${esc(g.name)}</th></tr>`+g.L.map(p=>`<tr data-id="${p.id}" class="${p.id===sel?"on":""}"><td><button data-sel="${p.id}">${esc(punkt(p)?label(p):"zeigen")}</button></td><td>${esc(p.t==="steck"&&p.z>1?p.z+"-fach-Steckdose":punkt(p)&&p.n?(p.t==="kasten"?"Verteiler "+p.n:p.n):p.t==="wallbox"?`Wallbox ${zahl(p.kw)} kW`:punkt(p)?TYP[p.t].n:label(p))}${bezug(p)?`<br><span class="mut">${esc(bezug(p))}</span>`:""}</td><td>${mitKreis(p)?E(p,"k",p.k,`list="kl" autocomplete="off" placeholder="fehlt" class="${p.k?"":"leer"}"`,"Stromkreis"):""}</td><td>${punkt(p)?E(p,"h",p.h,'type="number" inputmode="decimal" min="0"',"Höhe"):""}</td><td>${E(p,"note",p.note,"","Notiz")}</td></tr>`).join("")).join("")||'<tr><td colspan="5">Noch keine Punkte. Wähle oben zum Beispiel „Steckdose“ und tippe an eine Wand.</td></tr>';
+ const starr=doc.items.filter(p=>p.t==="rollo"&&!geschaltet(p)).length,dunkel=doc.items.filter(p=>p.t==="licht"&&!geschaltet(p)).length,ohne=doc.items.filter(p=>mitKreis(p)&&!p.k).length,anz=doc.items.filter(p=>p.t==="steck").reduce((n,p)=>n+p.z,0);
+ $("sum").textContent=P.length?`${anz} ${anz===1?"Steckdose":"Steckdosen"} insgesamt${ohne?`, ${ohne} ${ohne===1?"Punkt":"Punkte"} ohne Stromkreis`:""}${dunkel?`, ${dunkel} ${dunkel===1?"Licht":"Lichter"} ohne Schalter`:""}${starr?`, ${starr} ${starr===1?"Rollladen":"Rollläden"} ohne Schalter`:""}`:"";
+ const KA=kaesten(),mehr=KA.length>1;$("duo").classList.toggle("viele",mehr);
+ const K=$("kreise");$("thk").hidden=!mehr;if(tippt("kreise"))return;
+ K.tBodies[0].innerHTML=kreisGruppen().map(g=>(g.name?`<tr class="gr"><th colspan="7" scope="colgroup">${esc(g.name)}${g.ort?` <span class="mut">${esc(g.ort)}</span>`:""}</th></tr>`:"")+g.L.map(c=>{const f=(x,ph,l)=>`<td><input data-k="${esc(c.k)}" data-f="${x}" value="${esc(c[x])}" placeholder="${ph}" aria-label="${l} ${esc(c.k)}"></td>`;
+  return`<tr><td><button class="dot" style="--c:${farbe(c.k)}" data-hl="${esc(c.k)}" aria-pressed="${hl===c.k}" aria-label="${esc(c.k)} hervorheben"></button></td><td><input type="color" data-k="${esc(c.k)}" data-f="farbe" value="${c.farbe}" aria-label="Farbe ${esc(c.k)}"></td>${f("k","z. B. F1 Küche","Name")}<td ${mehr?"":"hidden"}><select data-v="${esc(c.k)}" aria-label="Verteiler ${esc(c.k)}"><option value="">offen</option>${KA.map(o=>`<option value="${o.id}" ${o.id===c.v?"selected":""}>${esc(kname(o))}</option>`).join("")}</select></td>${f("a","B16","Sicherung")}${f("fi","FI 1","FI")}<td>${doc.items.filter(p=>p.k===c.k).length}</td></tr>`}).join("")).join("")||'<tr><td colspan="7">Stromkreise erscheinen hier, sobald du sie bei einem Punkt einträgst.</td></tr>';
+}
+
+/* ---------- Eigenschaften ---------- */
+ function kastenFelder(p,F){
+ const frei=kaesten().filter(o=>!haengtAn(o,p));
+ return F("Name","n",p.n,'placeholder="z. B. HV oder UV1"')+F("Höhe cm","h",p.h,'type="number" inputmode="decimal" min="0"')+`<label class="full">Gespeist von<select id="p-von" data-p="von"><option value="">Hausanschluss / Zähler</option>${frei.map(o=>`<option value="${o.id}" ${o.id===p.von?"selected":""}>${esc(kname(o))}</option>`).join("")}</select></label>`+
+ (p.von?F("Länge Zuleitung m","len",p.len??"",`type="number" inputmode="decimal" min="0" step="0.5" placeholder="im Plan ${zahl(Math.round(strecke(leitung(p))*2)/2)}"`)+F("Sicherung Zuleitung","zs",p.zs,'placeholder="legt Elektriker fest"')+`<div class="full">${F("Verlegung","weg",p.weg,'placeholder="z. B. Erdreich im Leerrohr"')}</div><p class="full mut" style="margin:0">Ziehe die Punkte auf der Linie, um den Weg einzuzeichnen.</p>`:"");
+}
+// Alle Räume, die direkt oder über andere Räume an q grenzen
+function verbund(q){const S=new Set([q]);for(const a of S)for(const b of raeume())if(!S.has(b)&&a.x<=b.x+b.w&&b.x<=a.x+a.w&&a.y<=b.y+b.h&&b.y<=a.y+a.h)S.add(b);return[...S]}
+const TRENN="Mehrere Motoren oder Schalter zusammen: mit dem Elektriker klären, ob Trennrelais oder Aktoren nötig sind.";
+// Knöpfe zum Verknüpfen: beim Schalter die Lichter, beim Licht die Schalter
+function verknuepfung(p){
+ const auf=o=>p.s?p.s.includes(o.id):o.s.includes(p.id),R=raumVon(p),sort=L=>L.sort((a,b)=>(raumVon(b)===R)-(raumVon(a)===R)||a.no-b.no);
+ const B=L=>`<div class="row" style="margin-top:0">${L.map(o=>`<button type="button" data-s="${o.id}" aria-pressed="${auf(o)}">${esc([label(o),raumVon(o)?.n].filter(Boolean).join(" "))}</button>`).join("")}</div>`,alle=f=>sort(doc.items.filter(f));
+ if(p.t==="schalter"||p.t==="melder"){const L=alle(o=>o.t==="licht"),S=p.t==="melder"?[]:alle(o=>o.t==="steck"||o.t==="geraet");
+  return`<fieldset class="chips"><legend>Schaltet diese Lichter</legend>${L.length?B(L):'<p class="mut">Noch kein Licht im Plan.</p>'}</fieldset>`+(S.length?`<details ${S.some(auf)?"open":""}><summary>Steckdosen und Geräte schalten</summary>${B(S)}</details>`:"")}
+ if(p.t==="rschalter"){const L=alle(o=>o.t==="rollo"),n=L.filter(auf).length;return`<fieldset class="chips"><legend>Schaltet diese Rollläden</legend>${L.length?B(L):'<p class="mut">Noch kein Rollladen im Plan.</p>'}${n>1?`<p>${TRENN}</p>`:""}</fieldset>`}
+ const W=alle(o=>ZIELE[o.t]?.includes(p.t)),n=W.filter(auf).length;if(p.t!=="licht"&&p.t!=="rollo"&&!n)return"";
+ return`<fieldset class="chips"><legend>Wird geschaltet von</legend>${W.length?B(W):'<p class="mut">Noch kein Schalter oder Bewegungsmelder im Plan.</p>'}${n>1?`<p>${p.t==="rollo"?TRENN:schaltart(p)}</p>`:""}${p.t==="licht"?`<div class="row"><button type="button" data-a="bm" aria-pressed="${!!p.bm}">Bewegungsmelder eingebaut</button></div>`:""}</fieldset>`;
+}
+function eigenschaften(){
+ const p=get(sel),E=$("props");
+ if(!p){E.innerHTML=`<h2>Eigenschaften</h2><p class="mut">Tippe ein Element im Plan an, um es zu ändern, zu beschriften oder zu löschen.</p>`;return}
+ const F=(l,k,v,a="")=>`<label>${l}<input id="p-${k}" data-p="${k}" value="${esc(v)}" ${a}></label>`,N='type="number" inputmode="decimal" min="1"';
+ let f="";
+ if(flaeche(p))f=`<div class="full">${F(p.t==="raum"?"Name":"Titel","n",p.n)}</div>`+F("Breite cm","w",Math.round(p.w/CM),N)+F("Tiefe cm","h",Math.round(p.h/CM),N)+(p.t==="raum"?`<div class="full">${F("Gebäude (nur bei mehreren nötig)","g",p.g,'placeholder="z. B. Haupthaus" list="gl" autocomplete="off"')}</div>`:"");
+ else if(p.t==="kasten")f=kastenFelder(p,F);
+ else if(!punkt(p))f=F("Breite cm","b",Math.round(p.b/CM),N);
+ else f=(p.t==="geraet"?`<div class="full">${F("Gerät","n",p.n,'placeholder="z. B. Herd"')}</div>`:"")+(mitKreis(p)?F("Stromkreis","k",p.k,'list="kl" autocomplete="off"'):"")+F("Höhe cm","h",p.h,'type="number" inputmode="decimal" min="0"')+(p.t==="steck"?F("Anzahl","z",p.z,'type="number" min="1" max="9"'):"")+(p.t==="wallbox"?F("Leistung kW","kw",p.kw,'type="number" inputmode="decimal" min="1" step="0.1"')+`<p class="full mut" style="margin:0">Braucht einen eigenen Stromkreis. Der Elektriker meldet sie beim Netzbetreiber an.</p>`:"");
+ E.innerHTML=`<h2>${esc(TYP[p.t].n)} ${punkt(p)?esc(label(p)):""}</h2><form>${f}<label class="full">Notiz<textarea id="p-note" data-p="note" rows="3">${esc(p.note)}</textarea></label></form>${p.s||schalterTyp(p)?verknuepfung(p):""}<div class="row">${anWand(p)&&!(art(p)==="wand"&&wand(p.x,p.y,3)?.senk===(p.r%2===1))?'<button data-a="dreh">Drehen</button>':""}${p.t==="raum"&&verbund(p).length>1?'<button data-a="geb">Gebäude für angrenzende Räume übernehmen</button>':""}${p.pts?.length?'<button data-a="gerade">Weg begradigen</button>':""}${p.t==="tuer"?'<button data-a="spiegel">Anschlag wechseln</button><button data-a="seite">Öffnet zur anderen Seite</button>':""}<button data-a="kopie">Duplizieren</button><button data-a="weg" class="bad">Löschen</button></div>`;
+}
+$("props").addEventListener("submit",e=>e.preventDefault());
+$("props").addEventListener("input",e=>{
+ const k=e.target.dataset.p,p=get(sel);if(!k||!p)return;let v=e.target.value;const roh=["n","k","note","g","weg","zs"].includes(k);
+ if(k==="von"){aendern(()=>{const p=get(sel);p.von=+v||null;p.pts=[]});eigenschaften();$("p-von").focus();return}
+ if(k==="len"&&v===""){aendern(()=>{get(sel).len=null},sel+k);return}
+ if(!roh){v=+v;if(e.target.value===""||!Number.isFinite(v)||v<(k==="len"||k==="h"&&punkt(p)?0:1))return}
+ if(k==="z")v=Math.min(9,Math.round(v));
+ if(flaeche(p)&&(k==="w"||k==="h")&&v*CM<MIN)return;
+ aendern(()=>{const p=get(sel);
+  if(flaeche(p)&&(k==="w"||k==="h"))seite(p.id,k==="w"?"r":"u",v*CM-p[k]);
+  else if(k==="b")p.b=v*CM;else p[k]=k==="k"?v.trim():v;
+  if(k==="k"&&p.k&&p.t!=="wallbox")letzte.k=p.k;if(punkt(p)&&k==="h")letzte[p.t]=v},sel+k);
+});
+const kastenName=()=>{const N=kaesten().map(p=>p.n);if(!N.length)return"HV";let i=1;while(N.includes("UV"+i))i++;return"UV"+i};
+function aktion(a){
+ const p=get(sel);if(!p)return;
+ if(a==="dreh")aendern(()=>{p.r=(p.r+1)%4});
+ if(a==="gerade"){aendern(()=>{get(sel).pts=[]});eigenschaften()}
+ if(a==="geb"){aendern(()=>{for(const q of verbund(get(sel)))q.g=p.g});melde("Gebäude übernommen.")}
+ if(a==="seite")aendern(()=>{p.r=(p.r+2)%4;p.f=!p.f}); // f mit umdrehen, damit das Scharnier am selben Ende bleibt
+ if(a==="bm"){aendern(()=>{if(p.bm)delete p.bm;else p.bm=true});eigenschaften();$("props").querySelector("[data-a=bm]").focus()}
+ if(a==="spiegel")aendern(()=>{p.f=!p.f});
+ if(a==="weg"){aendern(()=>{doc.items=doc.items.filter(o=>o.id!==sel);sel=null});eigenschaften();melde("Gelöscht.")}
+ if(a==="kopie"){aendern(()=>{const q={...p,id:neueId(),x:p.x+20,y:p.y+20};
+   if(anWand(q)){const senk=p.r%2===1;q.x=p.x+(senk?0:p.b?p.b+8:40);q.y=p.y+(senk?p.b?p.b+8:40:0)}
+   if(punkt(q))q.no=neueNr(q.t);if(q.pts)Object.assign(q,{pts:[],n:kastenName()});doc.items.push(q);sel=q.id});eigenschaften()}
+}
+$("props").addEventListener("click",e=>{const id=+e.target.dataset.s;if(id){
+  aendern(()=>{const p=get(sel),[w,l]=p.s?[p,id]:[get(id),sel];w.s=w.s.includes(l)?w.s.filter(x=>x!==l):[...w.s,l]});eigenschaften();$("props").querySelector(`[data-s="${id}"]`)?.focus();return}
+ const a=e.target.dataset.a;if(a)aktion(a)});
+function waehle(id){if(sel!==id){sel=id;lastKey=null}zeichnen();eigenschaften()}
+function alles(){zeichnen();eigenschaften();$("name").value=doc.name;$("info2").value=doc.info}
+
+/* ---------- Werkzeuge ---------- */
+const IC={auswahl:'<path d="M-6-10V9L-1 4L3 11L6 9.500L2.500 3H9Z" fill="currentColor"/>',raum:'<path d="M-11-8H11V9H-11Z" fill="none" stroke="currentColor" stroke-width="3"/>',tuer:'<path d="M-9 9V-9A18 18 0 0 1 9 9Z" fill="none" stroke="currentColor" stroke-width="2"/>',durchgang:'<path d="M-13 0H-7M7 0H13" stroke="currentColor" stroke-width="4"/><path d="M-7-2H7M-7 2H7" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2.500"/>',fenster:'<path d="M-12-4H12V4H-12ZM-12 0H12" fill="none" stroke="currentColor" stroke-width="2"/>',fest:'<path d="M-11-7H11V8H-11ZM-11-7L11 8" fill="none" stroke="currentColor" stroke-width="2"/>'};
+const HINT={auswahl:"Antippen zum Auswählen, ziehen zum Verschieben. Leere Fläche ziehen bewegt den Plan.",raum:"Ziehe ein Rechteck auf. Ein großes Kästchen ist 1 m.",fest:"Ziehe ein Rechteck auf, zum Beispiel für Küchenzeile oder Schrank.",tuer:"Tippe auf eine Wand.",durchgang:"Tippe auf eine Wand. Die Breite änderst du unter Eigenschaften.",fenster:"Tippe auf eine Wand.",licht:"Tippe an die Stelle an der Decke.",melder:"Tippe an eine Wand oder an die Decke. Wähle danach, welche Lichter er schaltet.",rollo:"Tippe auf ein Fenster. Der Rollladen rastet in der Mitte ein.",wallbox:"Tippe an die Wand, innen oder außen. Trage danach einen eigenen Stromkreis ein.",kasten:"Tippe an die Wand. Der erste Verteiler ist die Hauptverteilung, weitere hängen daran."};
+$("tools").innerHTML=["auswahl",0,"raum","tuer","durchgang","fenster","fest",0,"steck","licht","schalter","melder","rollo","rschalter","lan","geraet","wallbox","kasten"].map(k=>k?`<button data-t="${k}"><svg viewBox="-14 -12 28 24" aria-hidden="true">${IC[k]||`<g transform="${k==="licht"?"":k==="kasten"?"translate(0 -5) scale(.65)":"translate(0 -10)"}">${SYM[k]("currentColor").replaceAll("var(--paper)","none")}</g>`}</svg>${k==="auswahl"?"Auswahl":TYP[k].n}</button>`:"<i></i>").join("");
+function werkzeug(k){tool=k;for(const b of $("tools").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.t===k);$("hint").textContent=HINT[k]||"Tippe an eine Wand. Stromkreis und Höhe kommen vom letzten Punkt.";s.style.cursor=k==="auswahl"?"default":"crosshair"}
+$("tools").onclick=e=>{const b=e.target.closest("button");if(b)werkzeug(b.dataset.t)};
+let msgT;function melde(t){$("msg").textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$("msg").textContent="",5000)}
+
+/* ---------- Zeiger ---------- */
+const ptr=new Map();let pinch=null;
+function welt(e){const r=s.getBoundingClientRect(),k=view.w/r.width;return[view.x+(e.clientX-r.left)*k,view.y+(e.clientY-r.top)*k]}
+function zoom(f,cx,cy){const w=Math.min(6000,Math.max(160,view.w*f));f=w/view.w;view={x:cx-(cx-view.x)*f,y:cy-(cy-view.y)*f,w};flaecheZeichnen()}
+const mitte=()=>[view.x+view.w/2,view.y+view.w*s.clientHeight/s.clientWidth/2];
+function setzen(x,y){
+ const w=wand(x,y,tool==="licht"?0:30),id=neueId(),p={id,t:tool,x:snap(x),y:snap(y),note:"",r:0},a=art(p);
+ if(tool==="rollo"){const f=doc.items.filter(o=>o.t==="fenster"&&Math.abs((o.r%2?y:x)-(o.r%2?o.y:o.x))<=o.b/2+8&&Math.abs((o.r%2?x:y)-(o.r%2?o.x:o.y))<=40)[0];if(f&&w){w.x=f.x;w.y=f.y;if(w.senk!==(f.r%2===1))w.r=f.r}}
+ if(a==="wand"&&!w)return melde("Tippe näher an eine Wand.");
+ if(w&&tool!=="licht"){p.x=w.x;p.y=w.y;p.r=w.r}
+ if(a==="wand"){p.b=TYP[tool].b*CM;p.f=false}else Object.assign(p,{no:neueNr(tool),k:mitKreis(p)&&tool!=="wallbox"?letzte.k:"",h:letzte[tool]??TYP[tool].h,z:1,n:""},tool==="wallbox"?{kw:11}:{},ZIELE[tool]?{s:[]}:tool==="kasten"?{n:kastenName(),von:kaesten()[0]?.id??null,len:null,weg:"",zs:"",pts:[]}:{});
+ aendern(()=>{doc.items.push(p);sel=id});eigenschaften();
+}
+s.onpointerdown=e=>{
+ if(document.activeElement!==document.body)document.activeElement.blur?.();
+ ptr.set(e.pointerId,e);try{s.setPointerCapture(e.pointerId)}catch(_){}
+ if(ptr.size===2){if(drag?.vor)doc=JSON.parse(drag.vor);drag=ghost=null;const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};pinch.m=welt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2});zeichnen();return}
+ if(ptr.size>2)return;
+ const[x,y]=welt(e),h=treffer(x,y),pan=()=>{drag={pan:true,cx:e.clientX,cy:e.clientY,v:{...view},leer:!h}};
+ if(e.button===1)return pan();
+ if(tool==="raum"||tool==="fest"){const L=tool==="raum"?[linien("x",[]),linien("y",[])]:[linien("x",[]),linien("y",[])];drag={neu:[fang(x,L[0]),fang(y,L[1])]};return}
+ const kq=get(sel),kL=tool==="auswahl"&&kq?.t==="kasten"&&leitung(kq);
+ if(kL){const t=Math.max(10,14*view.w/s.clientWidth),g=griffe(kL).find(g=>Math.hypot(g.x-x,g.y-y)<t);if(g){drag={id:sel,griff:g,x,y,cx:e.clientX,cy:e.clientY,vor:JSON.stringify(doc)};return}}
+ // Ein vorhandener Punkt lässt sich auch im Setz-Modus greifen
+ if(tool!=="auswahl"&&!(h&&!flaeche(h.p)&&art(h.p)===TYP[tool].art)){drag={setz:[x,y]};return}
+ if(!h)return pan();
+ waehle(h.p.id);drag={id:h.p.id,k:h.k,x,y,cx:e.clientX,cy:e.clientY,vor:JSON.stringify(doc)};
+};
+s.onpointermove=e=>{
+ if(!ptr.has(e.pointerId)){if(tool==="auswahl"&&e.pointerType==="mouse"){const h=treffer(...welt(e));s.style.cursor=!h?"grab":h.k?(h.k==="l"||h.k==="r"?"ew-resize":"ns-resize"):"move"}return}
+ ptr.set(e.pointerId,e);
+ if(pinch){if(ptr.size<2)return;const[a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);view.w=Math.min(6000,Math.max(160,view.w*pinch.d/Math.max(d,1)));pinch.d=d;const n=welt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2});view.x+=pinch.m[0]-n[0];view.y+=pinch.m[1]-n[1];return flaecheZeichnen()}
+ if(!drag)return;
+ if(drag.pan){const k=drag.v.w/s.clientWidth;view.x=drag.v.x-(e.clientX-drag.cx)*k;view.y=drag.v.y-(e.clientY-drag.cy)*k;return flaecheZeichnen()}
+ const[x,y]=welt(e);
+ if(drag.neu){const[a,b]=drag.neu,X=fang(x,linien("x",[])),Y=fang(y,linien("y",[]));ghost={x:Math.min(a,X),y:Math.min(b,Y),w:Math.abs(X-a),h:Math.abs(Y-b)};return flaecheZeichnen()}
+ if(drag.setz||!drag.weit&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<4)return;
+ drag.weit=true;doc=JSON.parse(drag.vor);
+ const p=get(drag.id),dx=x-drag.x,dy=y-drag.y;
+ if(drag.griff){p.pts.splice(drag.griff.i,drag.griff.neu?0:1,[snap(x),snap(y)]);return zeichnen()}
+ if(drag.k){const ax=drag.k==="l"||drag.k==="r"?"x":"y",c=drag.k==="l"?p.x:drag.k==="r"?p.x+p.w:drag.k==="o"?p.y:p.y+p.h,z=c+(ax==="x"?dx:dy),nah=linien(ax,[p.id]).filter(l=>Math.abs(l-c)>1);seite(p.id,drag.k,fang(z,nah)-c)}
+ else if(flaeche(p)){const f=(v,l,ls)=>{const a=fang(v,ls),b=fang(v+l,ls)-l,e=Math.abs(a-v),g=Math.abs(b-v);return ls.includes(a)?a:ls.includes(b+l)?b:snap(v)};schieben(p.id,f(p.x+dx,p.w,linien("x",p.t==="raum"?[p.id]:[]))-p.x,f(p.y+dy,p.h,linien("y",p.t==="raum"?[p.id]:[]))-p.y)}
+ else{const w=p.t==="licht"?null:wand(x,y,art(p)==="wand"?40:26);
+  if(w){const alt=p.r,gleich=(alt%2===1)===w.senk;
+   if(gleich){if(w.senk)w.y=snap(p.y+dy);else w.x=snap(p.x+dx)}
+   p.x=w.x;p.y=w.y;p.r=art(p)==="wand"&&gleich||w.d<5&&gleich?alt:w.r}
+  else{p.x=snap(p.x+dx);p.y=snap(p.y+dy)}}
+ zeichnen();
+};
+s.onpointerup=s.onpointercancel=e=>{
+ if(!ptr.delete(e.pointerId))return;
+ if(pinch){if(!ptr.size)pinch=null;return}
+ const d=drag,g=ghost,ab=e.type==="pointercancel";drag=ghost=null;if(!d)return;
+ if(ab){if(d.vor)doc=JSON.parse(d.vor);return zeichnen()}
+ if(d.pan){if(d.leer&&Math.hypot(e.clientX-d.cx,e.clientY-d.cy)<4)waehle(null);return}
+ if(d.setz)return setzen(...d.setz);
+ if(d.neu){if(!g||g.w<MIN||g.h<MIN){melde("Ziehe ein Rechteck auf, mindestens 25 × 25 cm.");return zeichnen()}
+  const t=tool,id=neueId();aendern(()=>{doc.items.push({id,t,...g,note:"",n:t==="raum"?"Raum "+(raeume().length+1):"Einbau"});if(t==="raum"){const q=get(id);q.g=verbund(q).find(o=>o!==q&&o.g)?.g||""}sel=id});if(t==="fest")werkzeug("auswahl");eigenschaften();
+  if(e.pointerType==="mouse"){$("p-n").focus({preventScroll:true});$("p-n").select()}return}
+ if(d.weit&&d.vor!==JSON.stringify(doc)){undo.push(d.vor);redo=[];lastKey=null;sichern();zeichnen();eigenschaften()}
+};
+s.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.004),...welt(e))},{passive:false});
+$("plus").onclick=()=>zoom(.8,...mitte());$("minus").onclick=()=>zoom(1.25,...mitte());
+function grenzen(I=doc.items){
+ if(!I.length)return{x:0,y:0,w:800,h:560};
+ let a=[1/0,1/0,-1/0,-1/0];for(const p of [...I,...I.flatMap(p=>p.pts||[]).map(([x,y])=>({t:"licht",x,y}))]){const m=flaeche(p)?[p.x,p.y,p.x+p.w,p.y+p.h]:[p.x-45,p.y-45,p.x+45,p.y+45];a=[Math.min(a[0],m[0]),Math.min(a[1],m[1]),Math.max(a[2],m[2]),Math.max(a[3],m[3])]}
+ return{x:a[0]-40,y:a[1]-40,w:a[2]-a[0]+80,h:a[3]-a[1]+80};
+}
+function einpassen(){const g=grenzen(),v=(s.clientHeight||1)/(s.clientWidth||1),w=Math.max(g.w,g.h/v);view={x:g.x-(w-g.w)/2,y:g.y-(w*v-g.h)/2,w};flaecheZeichnen()}
+$("fit").onclick=einpassen;$("undo").onclick=()=>zurueck(undo,redo);$("redo").onclick=()=>zurueck(redo,undo);
+addEventListener("keydown",e=>{
+  if(!$("druck").hidden){if(e.key==="Escape")druck(false);return}
+ const feld=e.target.matches?.("input,textarea,select"),k=e.key.toLowerCase();
+ if(e.key==="Escape"){e.target.blur?.();werkzeug("auswahl");return waehle(null)}
+ if(feld)return;
+ if((e.ctrlKey||e.metaKey)&&(k==="z"||k==="y")){e.preventDefault();return k==="y"||e.shiftKey?zurueck(redo,undo):zurueck(undo,redo)}
+ if(!get(sel))return;
+ if((e.ctrlKey||e.metaKey)&&k==="d"){e.preventDefault();return aktion("kopie")}
+ if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();return aktion("weg")}
+ const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(v&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();aendern(()=>schieben(sel,v[0]*STEP,v[1]*STEP),sel+"pfeil")}
+});
+
+/* ---------- Listen ---------- */
+// Tabelle direkt bearbeiten. Beim Tippen bleibt sie stehen und wird erst beim Verlassen neu aufgebaut.
+function ohneSprung(el,f){const v=el.getBoundingClientRect().top;f();scrollBy(0,el.getBoundingClientRect().top-v)}
+$("list").addEventListener("focusin",e=>{const id=+e.target.dataset.id;if(id&&id!==sel&&get(id))ohneSprung(e.target,()=>waehle(id))});
+$("list").oninput=e=>{const t=e.target,id=+t.dataset.id,k=t.dataset.l;let v=t.value;if(!get(id))return;
+ if(k==="h"){v=+v;if(t.value===""||!Number.isFinite(v)||v<0)return}
+ if(k==="k"){v=v.trim();t.classList.toggle("leer",!v)}
+ aendern(()=>{const p=get(id);p[k]=v;if(k==="k"&&v&&p.t!=="wallbox")letzte.k=v;if(k==="h")letzte[p.t]=v},id+k);ohneSprung(t,eigenschaften)};
+$("list").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.dataset.l)return;e.preventDefault();
+ const F=[...$("list").querySelectorAll(`[data-l=${e.target.dataset.l}]`)],n=F[F.indexOf(e.target)+(e.shiftKey?-1:1)];if(n){n.focus();n.select()}else e.target.blur()});
+$("list").addEventListener("focusout",()=>setTimeout(()=>{if(!$("list").contains(document.activeElement))zeichnen()}));
+$("offen").onclick=$("list").onclick=e=>{const i=+e.target.dataset.sel;if(!i)return;waehle(i);const p=get(i),h=view.w*s.clientHeight/s.clientWidth;if(!drin({...view,h},p.x,p.y)){view.x=p.x-view.w/2;view.y=p.y-h/2;flaecheZeichnen()}$("stage").scrollIntoView({block:"nearest"})};
+$("mix").onclick=()=>{if(doc.kreise.length)aendern(()=>{for(const c of doc.kreise)c.farbe="";for(const c of doc.kreise)c.farbe=neueFarbe()})};
+$("kreise").onclick=e=>{const k=e.target.dataset.hl;if(k){hl=hl===k?null:k;zeichnen()}};
+$("kreise").oninput=e=>{const{k,f}=e.target.dataset;if(k&&f&&f!=="k")aendern(()=>{const c=doc.kreise.find(c=>c.k===k);if(c)c[f]=e.target.value;else doc.kreise.push({k,a:"",fi:"",v:null,[f]:e.target.value})},"kreis"+k+f)};
+$("kreise").onchange=e=>{const kv=e.target.dataset.v;if(kv){const v=+e.target.value||null;aendern(()=>{doc.kreise.find(c=>c.k===kv).v=v});$("kreise").querySelector(`[data-v="${CSS.escape(kv)}"]`)?.focus();return}
+ const{k,f}=e.target.dataset,n=e.target.value.trim();if(f!=="k"||n===k)return;
+ if(!n||doc.kreise.some(c=>c.k===n)){e.target.value=k;return melde(n?`${n} gibt es schon.`:"Der Stromkreis braucht einen Namen.")}
+ e.target.blur();aendern(()=>{for(const p of doc.items)if(p.k===k)p.k=n;doc.kreise.find(c=>c.k===k).k=n;if(hl===k)hl=n;if(letzte.k===k)letzte.k=n});eigenschaften()};
+$("kreise").addEventListener("focusout",()=>setTimeout(()=>{if(!$("kreise").contains(document.activeElement))zeichnen()}));
+$("name").oninput=e=>aendern(()=>{doc.name=e.target.value},"name");
+
+/* ---------- Druckansicht: A4 quer, Einheiten in mm ---------- */
+// Export immer im hellen Schema: jeweils der erste Wert aus light-dark()
+const HELL=()=>{const stil=getComputedStyle(document.documentElement);return["paper","ink","mut","fill","line","sel","zul"].map(v=>{const x=stil.getPropertyValue("--"+v);return`--${v}:${x.match(/light-dark\(([^,]+),/)?.[1]||x}`}).join(";")+doc.kreise.map((c,i)=>`;--k${i}:${c.farbe}`).join("")};
+const mess=document.createElement("canvas").getContext("2d");
+const breite=(t,g,f)=>{mess.font=`${f?"bold ":""}100px Arial,Helvetica,sans-serif`;return mess.measureText(t).width*g/100};
+function umbruch(t,b,g,f){
+ const Z=[];for(const abs of String(t??"").split("\n")){let z="";
+  for(let w of abs.split(/\s+/)){
+   if(z&&breite(z+" "+w,g,f)>b){Z.push(z);z=""}
+   while(breite(w,g,f)>b&&w.length>1){let n=w.length-1;while(n>1&&breite(w.slice(0,n),g,f)>b)n--;Z.push(w.slice(0,n));w=w.slice(n)}
+   z=z?z+" "+w:w}
+  Z.push(z)}
+ return Z;
+}
+// Ausschnitt des Plans in ein Feld einpassen, im größten passenden Maßstab
+const MASS=[20,25,30,40,50,60,75,100,125,150,200,250,300,400,500,750,1000];
+function planfeld(g,x,y,b,h,malen=u=>bild(true,u)){
+ const n=MASS.find(n=>g.w/M*1000/n<=b&&g.h/M*1000/n<=h)||1000,f=1000/M/n,w=g.w*f,H=g.h*f;
+ return{n,h:H,svg:`<svg x="${x+(b-w)/2}" y="${y}" width="${w}" height="${H}" viewBox="${g.x} ${g.y} ${g.w} ${g.h}">${malen(1/f)}</svg>`};
+}
+// Vereinfachter Lageplan für mehrere Gebäude. u = Planeinheiten je mm, damit Schrift lesbar bleibt
+function lagebild(u){
+ let o="";const t=(x,y,s,g,a="")=>`<text x="${x}" y="${y}" font-size="${g*u}" text-anchor="middle" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="${u}" ${a}>${esc(s)}</text>`,F='font-weight="bold"';
+ for(const q of raeume())o+=`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="var(--fill)" stroke="var(--ink)" stroke-width="${.5*u}"/>`;
+ for(const q of raeume())if(breite(q.n,2.6)*u<q.w*.95)o+=t(q.x+q.w/2,q.y+q.h/2+u,q.n,2.6);
+ for(const p of kaesten()){const L=leitung(p);if(L)o+=`<path d="M${L.map(a=>a.join(" ")).join("L")}" fill="none" stroke="var(--zul)" stroke-width="${.8*u}" stroke-dasharray="${4*u} ${1.2*u}"/>`}
+ for(const p of kaesten()){const L=leitung(p);if(L){const[x,y]=mittelpunkt(L);o+=t(x,y+4*u,laenge(p),3.2,F)}}
+ for(const p of kaesten()){const x=p.x+DIR[p.r][0]*2*u,y=p.y+DIR[p.r][1]*2*u;o+=`<rect x="${x-2*u}" y="${y-1.3*u}" width="${4*u}" height="${2.6*u}" fill="var(--sel)" stroke="var(--ink)" stroke-width="${.4*u}"/>`+t(x,y+(p.r===2?-2.2:4.6)*u,kname(p),3.4,F)}
+ for(const g of gebaeude())if(g){const R=raeume().filter(q=>q.g===g);o+=t((Math.min(...R.map(q=>q.x))+Math.max(...R.map(q=>q.x+q.w)))/2,Math.min(...R.map(q=>q.y))-2.5*u,g,4.6,F)}
+ return o;
+}
+// Lage eines Punkts im Raum, gemessen ab Wandmitte
+function lage(p){
+ const q=raumVon(p);if(!q)return"";const l=Math.round((p.x-q.x)/CM),o=Math.round((p.y-q.y)/CM);
+ const an=p.t!=="licht"&&Math.abs([p.y-q.y,p.x-q.x-q.w,p.y-q.y-q.h,p.x-q.x][p.r])<3;
+ return an?`Wand ${["oben","rechts","unten","links"][p.r]}, ${p.r%2?o+" cm von oben":l+" cm von links"}`:`${l} cm von links, ${o} cm von oben`;
+}
+function druckseiten(){
+ const altHl=hl,altSel=sel;hl=sel=null;
+ const S=[],R=10,U=196;let y,kopfT;
+ const T=(x,y,t,g=3.4,a="")=>`<text x="${x}" y="${y}" font-size="${g}" fill="var(--ink)" ${a}>${esc(t)}</text>`,F='font-weight="bold"',dazu=t=>{S[S.length-1]+=t};
+ const seite=t=>{kopfT=t;S.push(T(R,16,t,6.5,F)+T(287,16,doc.name||"Elektroplan",4,'text-anchor="end"')+`<path d="M${R} 20H287" stroke="var(--ink)" stroke-width=".5"/>`);y=28};
+ const platz=h=>{if(y+h>U)seite(kopfT.replace(/ \(Fortsetzung\)$/,"")+" (Fortsetzung)")};
+ const titel=t=>{platz(24);dazu(T(R,y+2,t,4.6,F));y+=6};
+ // Spalte für den Stromkreis so breit wie der längste Name
+ const kb=Math.ceil(Math.max(9,...doc.kreise.map(c=>breite(c.k,3.4,1))))+4,kbR=Math.min(kb,32),kbS=Math.min(kb,70);
+ // spalten: [Titel, Breite]; Zelle ist Text oder {t, c} mit Farbe
+ function tabelle(x,spalten,zeilen){
+  const g=3.4,kopf=()=>{let X=x;for(const [t,b] of spalten){dazu(T(X,y+3,t,3,'style="fill:var(--mut)"'));X+=b}y+=4.500;dazu(`<path d="M${x} ${y}H${X}" stroke="var(--ink)" stroke-width=".3"/>`)};
+  kopf();
+  for(const r of zeilen){
+   const L=r.map((z,i)=>umbruch(z?.c?z.t:z,spalten[i][1]-3,g,!!z?.c)),h=Math.max(...L.map(l=>l.length))*4.300+2.200;
+   if(y+h>U){const s=S.length;platz(h);if(S.length>s){x=R;kopf()}}
+   let X=x;L.forEach((l,i)=>{l.forEach((t,j)=>dazu(T(X,y+4.300*(j+1),t,g,r[i]?.c?`${F} style="fill:${r[i].c}"`:"")));X+=spalten[i][1]});
+   y+=h;dazu(`<path d="M${x} ${y}H${X}" stroke="var(--line)" stroke-width=".2"/>`);
+  }
+  y+=7;
+ }
+ const P=doc.items.filter(punkt),kreis=p=>p.k?{t:p.k,c:farbe(p.k)}:mitKreis(p)?"offen":"–",ordnung=(a,b)=>Object.keys(TYP).indexOf(a.t)-Object.keys(TYP).indexOf(b.t)||a.no-b.no;
+ const was=p=>(p.t==="steck"&&p.z>1?p.z+"-fach-Steckdose":punkt(p)&&p.n?(p.t==="kasten"?"Verteiler "+p.n:p.n):p.t==="wallbox"?`Wallbox ${zahl(p.kw)} kW`:punkt(p)?TYP[p.t].n:label(p));
+
+ const GB=gebaeude(),viele=GB.length>1,KA=kaesten(),mehr=KA.length>1,gname=g=>g||"Ohne Gebäude";
+ // Blatt 1: ganzer Plan, bei mehreren Gebäuden als Lageplan
+ seite(viele?"Lageplan":"Übersicht");
+ if(doc.info.trim())for(const z of umbruch(doc.info,277,3.6)){if(y>70)break;dazu(T(R,y,z,3.6));y+=4.800}
+ const fuss=n=>dazu(T(R,184,`Maßstab 1:${n} bei Druck in Originalgröße (100 %)`,3.2)+`<path d="M${R} 189V191H${R+1000/n}V189" fill="none" stroke="var(--ink)" stroke-width=".4"/>`+T(R+1000/n+2,191.500,"1 m",3));
+ const legende=()=>{let X=100;const B=Object.keys(SYM).filter(t=>P.some(p=>p.t===t&&!p.bm)).map(t=>({t,n:TYP[t].n}));if(P.some(p=>p.bm))B.push({t:"licht",n:"Licht mit Bewegungsmelder",bm:true});let dy=B.reduce((n,o)=>n+breite(o.n,3)+14,100)>290?-5:0;for(const {t,n,bm} of B){if(X+breite(n,3)+5>287){X=100;dy+=7}dazu(`<g transform="translate(${X} ${dy+(t==="licht"?188.500:187)}) scale(.2)">${SYM[t]("var(--ink)",{bm})}</g>`+T(X+5,190+dy,n,3));X+=breite(n,3)+14}};
+ const g0=grenzen(),rand=viele?Math.max(g0.w,g0.h)*.05:0,pf=planfeld({x:g0.x-rand,y:g0.y-rand,w:g0.w+2*rand,h:g0.h+2*rand},R,y,277,176-y,viele?lagebild:u=>bild(false,u));dazu(pf.svg);fuss(pf.n);
+ if(!viele)legende();else for(const g of GB){seite(`Übersicht ${gname(g)}`);const f=planfeld(grenzen(doc.items.filter(p=>gebVon(p)===g&&(p.t==="raum"||raumVon(p))).map(p=>p.pts?{...p,pts:[]}:p)),R,24,277,154);dazu(f.svg);fuss(f.n);legende()}
+
+ // Verteilungsschema: Baum der Kästen mit ihren Stromkreisen
+ if(mehr){seite("Verteilungsschema");
+  const kreise=id=>doc.kreise.filter(c=>c.v===id).sort((a,b)=>nat(a.k,b.k)),wo=new Map();
+  const block=(p,tiefe,C,teil=0)=>{
+   const x=R+tiefe*16,b=287-x,D=C.slice(0,22),h=12+D.length*5.400+3;if(y+h>U)platz(h);
+   const s=S.length,v=p&&get(p.von),e=v&&wo.get(v.id);
+   if(e&&!teil){if(e.s===s)dazu(`<path d="M${e.x+6} ${e.y}V${y+5}H${x}" fill="none" stroke="var(--zul)" stroke-width=".8"/>`);else dazu(`<path d="M${x-8} ${y+5}H${x}" stroke="var(--zul)" stroke-width=".8"/>`)}
+   dazu(`<rect x="${x}" y="${y}" width="${b}" height="10" fill="var(--fill)" stroke="var(--ink)" stroke-width=".4"/>`+T(x+3,y+6.600,p?kname(p):"Kein Verteiler zugeordnet",4.4,F));
+   if(p){const ort=[viele&&gebVon(p),raumVon(p)?.n].filter(Boolean).join(", "),zu=teil?"Fortsetzung":v?["Zuleitung von "+kname(v),laenge(p),p.weg,"Sicherung "+(p.zs||"offen")].filter(Boolean).join(", "):"Einspeisung: Hausanschluss / Zähler",xo=x+breite(kname(p),4.4,1)+8;
+    dazu(T(xo,y+6.500,umbruch(ort,Math.max(20,284-xo-breite(zu,3.2)-6),3.2)[0],3.2)+T(284,y+6.500,zu,3.2,'text-anchor="end"'))}
+   let Y=y+10;D.forEach((c,i)=>{const m=Y+4+i*5.400,f=farbe(c.k),L=P.filter(q=>q.k===c.k).sort(ordnung).map(label).join(", "),z=(X,t,w,a="")=>T(X,m+1.200,umbruch(t,w,3.2)[0]+(umbruch(t,w,3.2).length>1?" …":""),3.2,a);
+    dazu(`<path d="M${x+6} ${m}H${x+13}" stroke="${f}" stroke-width=".7"/>`+z(x+15,c.k,kbS,`${F} style="fill:${f}"`)+z(x+17+kbS,"Sicherung "+(c.a||"offen"),38)+z(x+59+kbS,c.fi||"FI offen",22)+z(x+85+kbS,L,b-91-kbS))});
+   const unten=Y+(D.length?D.length*5.400+1:0);if(D.length)dazu(`<path d="M${x+6} ${Y}V${Y+4+(D.length-1)*5.400}" stroke="var(--ink)" stroke-width=".5"/>`);
+   if(p)wo.set(p.id,{s,x,y:Y});y=unten+5;
+   if(C.length>22)return block(p,tiefe,C.slice(22),teil+1);
+   if(p)for(const k of KA)if(k.von===p.id)block(k,tiefe+1,kreise(k.id));
+  };
+  for(const p of KA)if(!p.von)block(p,0,kreise(p.id));
+  const ohne=kreise(null);if(ohne.length)block(null,0,ohne);
+ }
+
+ // Stromkreise, Schaltungen, offene Fragen, übrige Notizen
+ seite("Stromkreise und Schaltungen");
+ for(const g of kreisGruppen()){titel(g.name==="Ohne Verteiler"?"Stromkreise ohne Verteiler":["Stromkreise",g.name].filter(Boolean).join(" ")+(g.ort?`, ${g.ort}`:""));tabelle(R,[["Kreis",Math.max(30,kbS)],["Sicherung",26],["FI",22],["Räume",70],["Punkte",159-Math.max(30,kbS)]],g.L.map(c=>{const L=P.filter(p=>p.k===c.k).sort(ordnung);
+  return[{t:c.k,c:farbe(c.k)},c.a||"offen",c.fi||"offen",[...new Set(L.map(p=>raumVon(p)?.n).filter(Boolean))].join(", "),L.map(p=>label(p)+(p.t==="steck"&&p.z>1?` (${p.z}×)`:"")).join(", ")]}))}
+ const ges=P.filter(geschaltet).sort(ordnung);
+ if(ges.length){titel("Schaltungen");tabelle(R,[["Geschaltet wird",70],["Raum",50],["Von",100],["Art",57]],ges.map(p=>{const W=schalterVon(p.id).sort(ordnung);return[`${label(p)} ${was(p)}`,raumVon(p)?.n||"–",[...(p.bm?["eingebauter Bewegungsmelder"]:[]),...W.map(w=>label(w)+(raumVon(w)?.n?` (${raumVon(w).n})`:""))].join(", "),schaltart(p)]}))}
+ const SU=summen();if(SU.T.length){titel("Stückzahlen je Raum");const b=Math.min(30,215/SU.T.length);tabelle(R,[["Raum",62],...SU.T.map(t=>[TYP[t].n,b])],[...SU.zeilen.map(r=>r.map((v,i)=>i&&!v?"–":String(v))),SU.total.map(v=>({t:String(v),c:"var(--ink)"}))])}
+ const offen=offenePunkte().map(o=>[o.t,[o.pts.map(label).join(", "),o.text].filter(Boolean).join(": ")]);
+ if(offen.length){titel("Noch zu klären");tabelle(R,[["Thema",70],["Betrifft",207]],offen)}
+ const N=doc.items.filter(p=>!punkt(p)&&p.note);if(N.length){titel("Notizen zu Räumen und Einbauten");tabelle(R,[["Element",60],["Raum",50],["Notiz",167]],N.map(p=>[label(p),raumVon(p)?.n||"–",p.note]))}
+
+ // Ein Blatt je Raum mit Punkten
+ const zeile=p=>[{t:label(p),c:p.k?farbe(p.k):"var(--ink)"},was(p)+(bezug(p)?`, ${bezug(p)}`:""),kreis(p),zahl(p.h)+" cm",lage(p),p.note];
+ for(const q of raeume().sort((a,b)=>GB.indexOf(a.g)-GB.indexOf(b.g))){const L=P.filter(p=>raumVon(p)===q).sort(ordnung);if(!L.length)continue;
+  seite(`${viele?gname(q.g)+": ":""}${q.n||"Raum"}, ${zahl(q.w/M)} × ${zahl(q.h/M)} m`);
+  const g={x:q.x-30,y:q.y-30,w:q.w+60,h:q.h+60},klein=planfeld(g,R,24,125,160),ganz=planfeld(g,R,24,277,166),allein=klein.n>60&&ganz.n<klein.n,f=allein?ganz:klein;
+  dazu(f.svg+T(R,30+f.h,`Maßstab 1:${f.n}`,3.2));
+  // Große Räume bekommen den Plan auf einem eigenen Blatt, die Tabelle folgt in voller Breite
+  if(allein){seite(kopfT+", Punkte");y=24;tabelle(R,[["Nr.",14],["Element",70],["Kreis",kbS],["Höhe",18],["Lage",60],["Notiz",115-kbS]],L.map(zeile))}
+  else{y=24;tabelle(140,[["Nr.",11],["Element",35],["Kreis",kbR],["Höhe",16],["Lage",36],["Notiz",49-kbR]],L.map(zeile))}
+ }
+ const frei=P.filter(p=>!raumVon(p)).sort(ordnung);if(frei.length){seite("Punkte außerhalb der Räume");tabelle(R,[["Nr.",16],["Element",80],["Kreis",Math.max(20,kbS)],["Höhe",22],["Notiz",159-Math.max(20,kbS)]],frei.map(zeile).map(z=>z.filter((_,i)=>i!==4)))}
+ hl=altHl;sel=altSel;
+ const css=HELL(),datum=new Date().toLocaleDateString("de-DE");
+ return S.map((t,i)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="297mm" height="210mm" role="img" aria-label="Blatt ${i+1}" style="${css};font-family:Arial,Helvetica,sans-serif"><rect width="297" height="210" fill="#fff"/>${t}${T(R,204,`Stand ${datum}. Planungsskizze, Auslegung und Ausführung durch den Elektrofachbetrieb. Maße ab Wandmitte, Höhen ab fertigem Fußboden.`,2.8,'style="fill:var(--mut)"')}${T(287,204,`Blatt ${i+1} von ${S.length}`,2.8,'text-anchor="end" style="fill:var(--mut)"')}</svg>`);
+}
+async function alsBild(svg,w,h,typ,q){const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await img.decode();const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);return new Promise(r=>c.toBlob(r,typ,q))}
+// Schlichtes PDF: je Blatt ein JPEG in A4 quer, 250 dpi
+async function pdf(blaetter){
+ const w=2923,h=2067,teile=[],off=[];let n=0;const add=(...t)=>{for(const x of t){teile.push(x);n+=typeof x==="string"?x.length:x.size}},obj=(i,...t)=>{off[i]=n;add(`${i} 0 obj\n`,...t,"\nendobj\n")};
+ add("%PDF-1.4\n");
+ obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,`<</Type/Pages/Count ${blaetter.length}/Kids[${blaetter.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`);
+ for(let i=0;i<blaetter.length;i++){const a=3+i*3,j=await alsBild(blaetter[i],w,h,"image/jpeg",.92),c="q 841.89 0 0 595.28 0 0 cm /B Do Q";
+  obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</B ${a+2} 0 R>>>>/Contents ${a+1} 0 R>>`);
+  obj(a+1,`<</Length ${c.length}>>stream\n${c}\nendstream`);
+  obj(a+2,`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.size}>>stream\n`,j,"\nendstream")}
+ const x=n;add(`xref\n0 ${off.length}\n0000000000 65535 f \n`,...off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n"),`trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(teile,{type:"application/pdf"});
+}
+const seitenZeigen=()=>{$("seiten").innerHTML=druckseiten().join("")};
+function druck(an){
+ $("druck").hidden=!an;for(const e of [$("tools"),document.querySelector("main"),$("kopf")])e.hidden=an;
+ if(an){$("info").value=doc.info;seitenZeigen();$("zu").focus()}else{$("seiten").innerHTML="";alles();$("drucken").focus()}scrollTo(0,0);
+}
+$("drucken").onclick=()=>druck(true);$("zu").onclick=()=>druck(false);
+$("info2").oninput=e=>aendern(()=>{doc.info=e.target.value},"info");
+$("info").oninput=e=>{aendern(()=>{doc.info=e.target.value},"info-druck");seitenZeigen()};
+$("pdf").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="PDF wird erstellt …";try{await ausgeben("pdf",await pdf(druckseiten()))}catch(_){melde("Das PDF konnte nicht erstellt werden.")}b.disabled=false;b.textContent="Als PDF speichern"};
+$("papier").hidden=!!window.claude;$("papier").onclick=()=>print();
+
+/* ---------- Dateien ---------- */
+window.claude?.use?.("downloads").then(d=>dl=d,()=>{});
+const dateiname=e=>(doc.name.trim().replace(/[^\p{L}\p{N}._ -]+/gu,"")||"elektroplan")+"."+e;
+async function ausgeben(endung,data){
+ const filename=dateiname(endung);
+ if(dl)try{await dl.save({filename,data});return melde(`${filename} gespeichert.`)}catch(e){if(e?.code==="declined")return;if(e?.code==="rate_limited")return melde("Kurz warten und noch einmal versuchen.")}
+ else if(!window.claude){const a=document.createElement("a");a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);return melde(`${filename} gespeichert.`)}
+ if(endung==="json"){$("fallback").hidden=false;$("out").value=data;$("out").select()}else melde("Der Download ist hier nicht möglich.");
+}
+$("save").onclick=()=>ausgeben("json",JSON.stringify({version:2,...doc},null,2));
+$("csv").onclick=()=>{const q=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return`"${v.replaceAll('"','""')}"`};
+ ausgeben("csv","\ufeff"+[["Nr.","Element","Anzahl","Gebäude","Raum","Stromkreis","Verteiler","Sicherung","FI","Höhe cm","Schaltung","Notiz"],...gruppen(doc.items.filter(p=>punkt(p)||p.note)).flatMap(g=>g.L).map(p=>{const c=doc.kreise.find(c=>c.k===p.k)||{};return[punkt(p)?label(p):"",p.t==="wallbox"?`Wallbox ${zahl(p.kw)} kW`:punkt(p)?p.n||TYP[p.t].n:label(p),punkt(p)?p.z:"",gebVon(p),raumVon(p)?.n,p.k,p.k&&c.v?kname(get(c.v)):"",c.a,c.fi,punkt(p)?p.h:"",bezug(p),p.note]})].map(r=>r.map(q).join(";")).join("\r\n"))};
+$("png").onclick=async()=>{
+ const g=grenzen(),fs=Math.max(16,g.w/45),K=[...doc.kreise].sort((a,b)=>nat(a.k,b.k)),leg=K.length*fs*1.4+(K.length?fs*1.5:0),kopf=doc.name?fs*2.2:0,H=g.h+kopf+leg,css=HELL();
+ const alt=hl;hl=null;const inhalt=bild();hl=alt;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${g.x} ${g.y-kopf} ${g.w} ${H}" width="${g.w}" height="${H}" style="${css};font-family:Barlow,Bahnschrift,Arial,sans-serif"><rect x="${g.x}" y="${g.y-kopf}" width="${g.w}" height="${H}" fill="#fff"/>${doc.name?text(g.x+40,g.y-kopf+fs*1.8,doc.name,`font-size="${fs*1.4}" font-weight="600" fill="var(--ink)"`):""}${inhalt}${K.map((c,i)=>text(g.x+40,g.y+g.h+fs*(1+i*1.4),[c.k,c.a,c.fi].filter(Boolean).join("   "),`font-size="${fs}" font-weight="600" fill="${farbe(c.k)}"`)).join("")}</svg>`;
+ try{const k=Math.min(3,8000/Math.max(g.w,H));await ausgeben("png",await alsBild(svg,g.w*k,H*k,"image/png"))}catch(e){melde("Das Bild konnte nicht erstellt werden.")}
+};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const neu=lesen(JSON.parse(await f.text()));aendern(()=>{doc=neu;sel=null;hl=null});alles();einpassen();melde("Plan geladen.")}catch(_){melde("Diese Datei enthält keinen gültigen Plan.")}};
+let scharf;$("neu").onclick=e=>{const b=e.currentTarget,aus=()=>{clearTimeout(scharf);scharf=null;b.textContent="Neuer Plan"};
+ if(!scharf){b.textContent="Wirklich leeren?";scharf=setTimeout(aus,3500);return}
+ aus();aendern(()=>{doc={name:"",info:"",items:[],kreise:[]};sel=null;hl=null});alles();einpassen();werkzeug("raum");melde("Plan geleert. Rückgängig holt ihn zurück.")};
+
+/* ---------- Start ---------- */
+const BEISPIEL={name:"Beispielwohnung",items:[
+ {t:"raum",x:80,y:80,w:280,h:240,n:"Küche"},{t:"raum",x:360,y:80,w:400,h:400,n:"Wohnen"},{t:"raum",x:80,y:320,w:280,h:160,n:"Flur"},
+ {t:"fest",x:80,y:80,w:280,h:48,n:"Küchenzeile"},{t:"fenster",x:560,y:80,b:144,r:0},{t:"tuer",x:300,y:320,b:72,r:2},{t:"tuer",x:360,y:400,b:72,r:3},{t:"tuer",x:80,y:400,b:80,r:3},
+ {t:"steck",x:128,y:80,r:0,k:"F3 Arbeitsplatte",h:115,z:2},{t:"geraet",x:300,y:80,r:0,k:"F1 Herd",h:30,n:"Herd",note:"Herdanschlussdose"},{t:"steck",x:360,y:200,r:3,k:"F4 Wohnen",h:30,z:3},{t:"steck",x:760,y:320,r:1,k:"F4 Wohnen",h:30,z:2},{t:"lan",x:760,y:380,r:1,h:30},
+ {id:1,t:"licht",x:560,y:190,k:"F5 Licht",h:250},{id:2,t:"licht",x:300,y:400,k:"F5 Licht",h:250},{t:"schalter",x:360,y:340,r:3,k:"F5 Licht",h:105,s:[1]},{t:"schalter",x:360,y:344,r:1,k:"F5 Licht",h:105,s:[2]},{t:"schalter",x:80,y:344,r:3,k:"F5 Licht",h:105,s:[2]},{id:3,t:"rollo",x:560,y:80,r:0,k:"F6 Rollläden",h:220},{t:"rschalter",x:690,y:80,r:0,k:"F6 Rollläden",h:105,s:[3]},{t:"kasten",x:180,y:480,r:2,h:110,note:"Neuer Standort"}],
+ kreise:[{k:"F1 Herd",farbe:"#1668b8",a:"3× B16",fi:"FI 1"},{k:"F3 Arbeitsplatte",farbe:"#c0322b",a:"B16",fi:"FI 1"},{k:"F4 Wohnen",farbe:"#2b7a3d",a:"B16",fi:"FI 2"},{k:"F5 Licht",farbe:"#a85400",a:"B10",fi:"FI 1"},{k:"F6 Rollläden",farbe:"#7a3fa8",a:"B10",fi:"FI 2"}]};
+let da=null;
+for(const k of ["plan-v2","plan"])try{const r=da||localStorage.getItem(k);if(!da&&r)da=lesen(JSON.parse(r))}catch(e){}
+doc=da||lesen(BEISPIEL);kreiseAbgleichen();if(da)sichern(); // neu vergebene Farben behalten
+werkzeug("auswahl");alles();einpassen();
+if(!da)$("hint").textContent="Das ist ein Beispiel. Probiere es aus oder starte oben mit „Neuer Plan“.";
+let breit=0;const ro=new ResizeObserver(()=>{if(!s.clientWidth)return;if(Math.abs(s.clientWidth-breit)>40){breit=s.clientWidth;einpassen()}else flaecheZeichnen()});ro.observe($("stage"));
+}
+</script></body></html>
