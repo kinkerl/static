@@ -1,1 +1,1 @@
-# static
+these are static files
